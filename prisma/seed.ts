@@ -1,0 +1,174 @@
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient()
+
+async function main() {
+  console.log('Seeding database...')
+
+  // Create books
+  const books = await Promise.all([
+    prisma.book.upsert({
+      where: { isbn: '978-0-7432-7356-5' },
+      update: {},
+      create: {
+        title: 'The Great Gatsby',
+        author: 'F. Scott Fitzgerald',
+        isbn: '978-0-7432-7356-5',
+        description: 'A classic American novel set in the Jazz Age, following Nick Carraway\'s observations of his mysterious neighbor Jay Gatsby.',
+        price: 12.99,
+        condition: 'LIKE_NEW',
+        category: 'Fiction, Classic',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 3,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-06-112008-4' },
+      update: {},
+      create: {
+        title: 'To Kill a Mockingbird',
+        author: 'Harper Lee',
+        isbn: '978-0-06-112008-4',
+        description: 'A gripping tale of racial injustice and childhood innocence in the American South.',
+        price: 10.50,
+        condition: 'VERY_GOOD',
+        category: 'Fiction, Classic',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 2,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-452-28423-4' },
+      update: {},
+      create: {
+        title: '1984',
+        author: 'George Orwell',
+        isbn: '978-0-452-28423-4',
+        description: 'A dystopian social science fiction novel about totalitarian control and surveillance.',
+        price: 9.99,
+        condition: 'GOOD',
+        category: 'Fiction, Dystopian',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 5,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-14-143951-8' },
+      update: {},
+      create: {
+        title: 'Pride and Prejudice',
+        author: 'Jane Austen',
+        isbn: '978-0-14-143951-8',
+        description: 'A romantic novel of manners that follows the character development of Elizabeth Bennet.',
+        price: 11.25,
+        condition: 'LIKE_NEW',
+        category: 'Fiction, Romance',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 4,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-316-76948-0' },
+      update: {},
+      create: {
+        title: 'The Catcher in the Rye',
+        author: 'J.D. Salinger',
+        isbn: '978-0-316-76948-0',
+        description: 'A controversial novel about teenage rebellion and alienation in post-war America.',
+        price: 8.75,
+        condition: 'ACCEPTABLE',
+        category: 'Fiction, Coming-of-age',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 1,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-439-55401-9' },
+      update: {},
+      create: {
+        title: 'Harry Potter and the Sorcerer\'s Stone',
+        author: 'J.K. Rowling',
+        isbn: '978-0-439-55401-9',
+        description: 'The first book in the beloved Harry Potter series about a young wizard\'s journey.',
+        price: 13.50,
+        condition: 'VERY_GOOD',
+        category: 'Fiction, Fantasy',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 6,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-544-00020-0' },
+      update: {},
+      create: {
+        title: 'The Lord of the Rings',
+        author: 'J.R.R. Tolkien',
+        isbn: '978-0-544-00020-0',
+        description: 'An epic high fantasy novel about the quest to destroy the One Ring.',
+        price: 15.99,
+        condition: 'LIKE_NEW',
+        category: 'Fiction, Fantasy',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 2,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-06-231609-7' },
+      update: {},
+      create: {
+        title: 'Sapiens',
+        author: 'Yuval Noah Harari',
+        isbn: '978-0-06-231609-7',
+        description: 'A brief history of humankind, exploring how Homo sapiens conquered the world.',
+        price: 14.25,
+        condition: 'VERY_GOOD',
+        category: 'Non-fiction, History',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 3,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-06-112241-5' },
+      update: {},
+      create: {
+        title: 'The Alchemist',
+        author: 'Paulo Coelho',
+        isbn: '978-0-06-112241-5',
+        description: 'A philosophical novel about a young Andalusian shepherd\'s journey to find treasure.',
+        price: 9.50,
+        condition: 'GOOD',
+        category: 'Fiction, Philosophy',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 4,
+      },
+    }),
+    prisma.book.upsert({
+      where: { isbn: '978-0-399-59050-4' },
+      update: {},
+      create: {
+        title: 'Educated',
+        author: 'Tara Westover',
+        isbn: '978-0-399-59050-4',
+        description: 'A memoir about a woman who grows up in a survivalist Mormon family and eventually earns a PhD.',
+        price: 12.99,
+        condition: 'LIKE_NEW',
+        category: 'Non-fiction, Memoir',
+        imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
+        stock: 3,
+      },
+    }),
+  ])
+
+  console.log(`Created ${books.length} books`)
+  console.log('Seeding completed!')
+}
+
+main()
+  .catch((e) => {
+    console.error(e)
+    process.exit(1)
+  })
+  .finally(async () => {
+    await prisma.$disconnect()
+  })
+
