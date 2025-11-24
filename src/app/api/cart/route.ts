@@ -69,33 +69,64 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { bookId, quantity } = body
 
-    // TODO: Implement add to cart logic
-    // 1. Check if book exists and has stock
-    // 2. Check if cart item already exists
-    // 3. Create or update cart item
-    // 4. Return cart item
-
-     // Check if item already exists in cart
-    const existingItem = await prisma.cartItem.findFirst({
-      where: { userId: user.id, bookId },
+    // 1. First check if book exists and get current stock
+    const book = await prisma.book.findUnique({
+      where: { id: bookId }
     })
 
-    if (existingItem) {
-      // Update existing item
-      const updatedItem = await prisma.cartItem.update({
-        where: { id: existingItem.id },
-        data: { quantity: existingItem.quantity + quantity },
-        include: { book: true },
-      })
-      return NextResponse.json(updatedItem)
-    } else {
-      // Create new cart item
-      const cartItem = await prisma.cartItem.create({
-        data: { userId: user.id, bookId, quantity },
-        include: { book: true },
-      })
-      return NextResponse.json(cartItem)
+    if (!book) {
+      return NextResponse.json({ error: 'Book not found' }, { status: 404 })
     }
+
+    // 2. Check if book is in stock
+    if (book.stock <= 0) {
+      return NextResponse.json({ 
+        error: 'Book is out of stock' 
+      }, { status: 400 })
+    }
+
+    // 3. Check if requested quantity exceeds available stock
+    if (quantity > book.stock) {
+      return NextResponse.json({ 
+        error: `Only ${book.stock} copies available in stock` 
+      }, { status: 400 })
+    }
+
+    // 4. Check if user already has this book in cart
+    const existingCartItem = await prisma.cartItem.findFirst({
+      where: { userId: user.id, bookId }
+    })
+
+    if (existingCartItem) {
+      // 5. Check if adding more would exceed stock
+      const newQuantity = existingCartItem.quantity + quantity
+      if (newQuantity > book.stock) {
+        return NextResponse.json({ 
+          error: `Cannot add ${quantity} more. Only ${book.stock - existingCartItem.quantity} more copies available (you already have ${existingCartItem.quantity} in cart)` 
+        }, { status: 400 })
+      }
+
+      // Update existing cart item
+      const updatedItem = await prisma.cartItem.update({
+        where: { id: existingCartItem.id },
+        data: { quantity: newQuantity },
+        include: { book: true }
+      })
+
+      return NextResponse.json(updatedItem)
+    }
+
+    // 6. Create new cart item
+    const cartItem = await prisma.cartItem.create({
+      data: {
+        userId: user.id,
+        bookId,
+        quantity
+      },
+      include: { book: true }
+    })
+
+    return NextResponse.json(cartItem, { status: 201 })
 
     
   } catch (error) {

@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
@@ -10,11 +10,22 @@ import Link from 'next/link'
 
 export function LoginForm() {
   const router = useRouter()
-  const { login } = useAuth()
+  const searchParams = useSearchParams()
+  const { login, isAuthenticated } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+
+  // Get redirect parameter
+  const redirectTo = searchParams.get('redirect') || '/'
+
+  // If already authenticated, redirect to intended page
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace(redirectTo)
+    }
+  }, [isAuthenticated, router, redirectTo])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,17 +33,9 @@ export function LoginForm() {
     setIsLoading(true)
 
     try {
-      // TODO: Replace with actual API call
-      // const response = await fetch('/api/auth/login', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ email, password }),
-      // })
-      // const data = await response.json()
-      // if (!response.ok) throw new Error(data.error)
-      
       await login(email, password)
-      router.push('/account')
+      // Redirect to intended page or home page
+      router.replace(redirectTo)
     } catch (err: any) {
       setError(err.message || 'Failed to login. Please check your credentials.')
     } finally {
@@ -44,6 +47,12 @@ export function LoginForm() {
     <Card className="max-w-md mx-auto">
       <CardContent className="p-6">
         <h1 className="text-2xl font-bold mb-6 text-center">Login</h1>
+        
+        {redirectTo !== '/' && (
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 text-blue-700 rounded text-sm">
+            Please log in to access {redirectTo}
+          </div>
+        )}
         
         {error && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded">

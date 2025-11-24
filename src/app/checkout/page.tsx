@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { useAuth } from '@/context/AuthContext'
 import { useCartQuery } from '@/hooks/useCart'
 import { CheckoutForm, ShippingData } from '@/components/checkout/CheckoutForm'
 import { OrderSummary } from '@/components/checkout/OrderSummary'
@@ -9,8 +10,41 @@ import { Button } from '@/components/ui/Button'
 
 export default function CheckoutPage() {
   const router = useRouter()
+  const { user, isAuthenticated, isLoading } = useAuth()
   const { items, getTotalPrice, clearCart } = useCartQuery()
   const [isProcessing, setIsProcessing] = useState(false)
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push('/login?redirect=/checkout')
+    }
+  }, [isAuthenticated, isLoading, router])
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center py-12">
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Show login prompt if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center py-12">
+          <p className="text-gray-600 text-lg mb-4">Please log in to continue with checkout</p>
+          <Button onClick={() => router.push('/login?redirect=/checkout')}>
+            Go to Login
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   if (items.length === 0) {
     return (

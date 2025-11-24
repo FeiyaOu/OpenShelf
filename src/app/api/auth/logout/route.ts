@@ -1,40 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 
-/**
- * TODO: Implement user logout
- * 
- * This endpoint should:
- * 1. Extract token from request headers or cookies
- * 2. Invalidate token/session (if using token blacklist or session store)
- * 3. Clear cookies if using cookie-based sessions
- * 4. Return success response
- * 
- * Note: If using stateless JWT, logout might just be handled client-side
- * by removing the token. But you can implement server-side token blacklisting
- * for better security.
- * 
- * Example response (success):
- * {
- *   "message": "Logged out successfully"
- * }
- */
 export async function POST(request: NextRequest) {
   try {
-    // TODO: Implement logout logic here
-    // 1. Extract token/session
-    // 2. Invalidate token/session
-    // 3. Clear cookies if needed
-    // 4. Return response
+    // Clear all authentication cookies
+    const cookieStore = await cookies()
+    
+    // Clear the main auth token
+    cookieStore.delete('auth-token')
+    
+    // Clear any session cookies
+    cookieStore.delete('session')
+    cookieStore.delete('next-auth.session-token')
+    
+    // Clear any other auth-related cookies you might have
+    cookieStore.delete('user-id')
+    
+    // Create response with success message
+    const response = NextResponse.json({ message: 'Logged out successfully' })
+    
+    // Set cookies with past expiration to ensure they're cleared
+    response.cookies.set('auth-token', '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      expires: new Date(0) // Past date to clear cookie
+    })
+    
+    response.cookies.set('session', '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      expires: new Date(0)
+    })
 
-    return NextResponse.json(
-      { message: 'Logged out successfully' },
-      { status: 200 }
-    )
+    return response
   } catch (error) {
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    console.error('Logout API error:', error)
+    return NextResponse.json({ error: 'Logout failed' }, { status: 500 })
   }
 }
 

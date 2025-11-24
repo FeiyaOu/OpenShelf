@@ -31,15 +31,11 @@ interface CartQueryType {
 // API functions
 const cartAPI = {
   fetchCart: async (): Promise<CartItem[]> => {
-   try{ const response = await fetch('/api/cart', { credentials: 'include' })
+    const response = await fetch('/api/cart', { credentials: 'include' })
     if (!response.ok) {
       throw new Error('Failed to fetch cart')
     }
     return response.json()
-  }catch(error){
-    console.error('Error fetching cart:',error);
-    return [];
-  }
   },
 
   addToCart: async ({ bookId, quantity }: { bookId: string; quantity: number }): Promise<CartItem> => {
@@ -50,7 +46,8 @@ const cartAPI = {
       credentials: 'include',
     })
     if (!response.ok) {
-      throw new Error('Failed to add item to cart')
+      const errorData = await response.json()
+      throw new Error(errorData.error || 'Failed to add item to cart')
     }
     return response.json()
   },
@@ -73,7 +70,8 @@ const cartAPI = {
       credentials: 'include',
     })
     if (!response.ok) {
-      throw new Error('Failed to update item quantity')
+      const errorData = await response.json()
+      throw new Error(errorData.error || 'Failed to update item quantity')
     }
     return response.json()
   },
@@ -195,20 +193,30 @@ export function useCartQuery(): CartQueryType {
   }
 
   return {
-    items,
-    isLoading,
-    error,
-    addItem: (book: Book, quantity: number = 1) => 
-      addItemMutation.mutate({ bookId: book.id, quantity }),
-    removeItem: (bookId: string) => removeItemMutation.mutate(bookId),
-    updateQuantity: (bookId: string, quantity: number) => 
-      updateQuantityMutation.mutate({ bookId, quantity }),
-    clearCart: () => clearCartMutation.mutate(),
+    items: isAuthenticated ? items : [], // Return empty if not authenticated
+    isLoading: isAuthenticated ? isLoading : false,
+    error: isAuthenticated ? error : null,
+    addItem: isAuthenticated ? async (book: Book, quantity: number = 1) => {
+      try {
+        await addItemMutation.mutateAsync({ bookId: book.id, quantity })
+      } catch (error: any) {
+        throw error // Re-throw so components can handle it
+      }
+    } : () => {},
+    removeItem: isAuthenticated ? (bookId: string) => removeItemMutation.mutate(bookId) : () => {},
+    updateQuantity: isAuthenticated ? async (bookId: string, quantity: number) => {
+      try {
+        await updateQuantityMutation.mutateAsync({ bookId, quantity })
+      } catch (error: any) {
+        throw error // Re-throw so components can handle it
+      }
+    } : () => {},
+    clearCart: isAuthenticated ? () => clearCartMutation.mutate() : () => {},
     getTotalPrice,
     getTotalItems,
-    isAddingItem: addItemMutation.isPending,
-    isRemovingItem: removeItemMutation.isPending,
-    isUpdatingQuantity: updateQuantityMutation.isPending,
-    isClearingCart: clearCartMutation.isPending,
+    isAddingItem: isAuthenticated ? addItemMutation.isPending : false,
+    isRemovingItem: isAuthenticated ? removeItemMutation.isPending : false,
+    isUpdatingQuantity: isAuthenticated ? updateQuantityMutation.isPending : false,
+    isClearingCart: isAuthenticated ? clearCartMutation.isPending : false,
   }
 }

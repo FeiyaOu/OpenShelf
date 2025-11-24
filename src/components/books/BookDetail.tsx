@@ -1,22 +1,59 @@
 'use client'
 
+import { useState } from 'react'
 import Image from 'next/image'
 import { Book } from '@prisma/client'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { formatPrice, formatCondition } from '@/lib/utils'
 import { useCartQuery } from '@/hooks/useCart'
+import { useAuth } from '@/context/AuthContext'
+import { useAuthModal } from '@/hooks/useAuthModal'
+import { AuthModal } from '@/components/auth/AuthModal'
 
 interface BookDetailProps {
   book: Book
 }
 
 export function BookDetail({ book }: BookDetailProps) {
-  const { addItem } = useCartQuery()
+  const { isAuthenticated } = useAuth()
+  const { addItem, isAddingItem } = useCartQuery()
+  const { isOpen, action, bookTitle, openModal, closeModal } = useAuthModal()
+  
+  const [quantity, setQuantity] = useState(1)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleAddToCart = () => {
-    addItem(book, 1)
+  const handleQuantityChange = (newQuantity: number) => {
+    setError(null)
+    if (newQuantity < 1) {
+      setQuantity(1)
+    } else if (newQuantity > book.stock) {
+      setQuantity(book.stock)
+      setError(`Only ${book.stock} copies available`)
+    } else {
+      setQuantity(newQuantity)
+    }
   }
+
+  const handleAddToCart = async () => {
+    // Check authentication first
+    if (!isAuthenticated) {
+      openModal('add-to-cart', book.title)
+      return
+    }
+
+    setError(null)
+    try {
+      await addItem(book, quantity)
+      // Reset quantity after successful add
+      setQuantity(1)
+    } catch (error: any) {
+      setError(error.message || 'Failed to add to cart')
+    }
+  }
+
+  const isOutOfStock = book.stock <= 0
+  const maxQuantity = Math.min(book.stock, 10) // Limit UI to max 10
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -62,19 +99,86 @@ export function BookDetail({ book }: BookDetailProps) {
             <span className="text-gray-600">{book.category}</span>
           </div>
 
-          {book.stock > 0 ? (
-            <p className="text-green-600 mb-4">In Stock ({book.stock} available)</p>
-          ) : (
-            <p className="text-red-600 mb-4">Out of Stock</p>
+          {/* Stock Display */}
+          <div className="mb-4">
+            {isOutOfStock ? (
+              <p className="text-red-600 font-semibold">Out of Stock</p>
+            ) : book.stock <= 5 ? (
+              <p className="text-orange-600 font-semibold">
+                Only {book.stock} left in stock
+              </p>
+            ) : (
+              <p className="text-green-600 font-semibold">
+                In Stock ({book.stock} available)
+              </p>
+            )}
+          </div>
+
+          {/* Quantity Selection */}
+          {!isOutOfStock && (
+            <div className="flex items-center space-x-4 mb-4">
+              <label htmlFor="quantity" className="text-sm font-medium">
+                Quantity:
+              </label>
+              <div className="flex items-center space-x-2">
+                <button
+                  type="button"
+                  onClick={() => handleQuantityChange(quantity - 1)}
+                  disabled={quantity <= 1}
+                  className="w-8 h-8 rounded border border-gray-300 flex items-center justify-center disabled:opacity-50 hover:bg-gray-50"
+                >
+                  -
+                </button>
+                <input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  max={maxQuantity}
+                  value={quantity}
+                  onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 1)}
+                  className="w-16 text-center border border-gray-300 rounded px-2 py-1"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleQuantityChange(quantity + 1)}
+                  disabled={quantity >= book.stock}
+                  className="w-8 h-8 rounded border border-gray-300 flex items-center justify-center disabled:opacity-50 hover:bg-gray-50"
+                >
+                  +
+                </button>
+              </div>
+              <span className="text-sm text-gray-500">
+                (Max: {book.stock})
+              </span>
+            </div>
+          )}
+
+          {/* Error Message */}
+          {error && (
+            <div className="text-red-600 text-sm bg-red-50 p-3 rounded mb-4">
+              {error}
+            </div>
           )}
 
           <Button
             onClick={handleAddToCart}
-            disabled={book.stock === 0}
+            disabled={isOutOfStock || isAddingItem}
             size="lg"
-            className="w-full md:w-auto mb-6"
+            className={`w-full md:w-auto mb-6 ${
+              isOutOfStock 
+                ? 'bg-gray-400 cursor-not-allowed' 
+                : 'bg-blue-600 hover:bg-blue-700'
+            }`}
           >
-            Add to Cart
+            {isAddingItem ? (
+              'Adding to Cart...'
+            ) : isOutOfStock ? (
+              'Out of Stock'
+            ) : !isAuthenticated ? (
+              `Add ${quantity} to Cart - ${formatPrice(book.price * quantity)} (Login Required)`
+            ) : (
+              `Add ${quantity} to Cart - ${formatPrice(book.price * quantity)}`
+            )}
           </Button>
 
           {book.description && (
@@ -87,6 +191,14 @@ export function BookDetail({ book }: BookDetailProps) {
           )}
         </div>
       </div>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={isOpen}
+        onClose={closeModal}
+        action={action}
+        bookTitle={bookTitle}
+      />
     </div>
   )
 }

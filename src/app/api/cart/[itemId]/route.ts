@@ -79,21 +79,29 @@ export async function PATCH(
       return NextResponse.json({ message: 'Item removed from cart' })
     }
 
-    // Find the specific cart item first
+    // 1. Find the cart item first
     const cartItem = await prisma.cartItem.findFirst({
       where: { 
         userId: user.id, 
         bookId: resolvedParams.itemId 
       },
+      include: { book: true }
     })
 
     if (!cartItem) {
       return NextResponse.json({ error: 'Item not found in cart' }, { status: 404 })
     }
 
-    // Update using the cart item's ID, not the bookId
+    // 2. Check stock availability
+    if (quantity > cartItem.book.stock) {
+      return NextResponse.json({ 
+        error: `Only ${cartItem.book.stock} copies available in stock` 
+      }, { status: 400 })
+    }
+
+    // 3. Update the quantity
     const updatedItem = await prisma.cartItem.update({
-      where: { id: cartItem.id }, // Use cart item ID for update
+      where: { id: cartItem.id },
       data: { quantity },
       include: { book: true },
     })

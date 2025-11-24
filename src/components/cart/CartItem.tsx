@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { useCartQuery } from '@/hooks/useCart'
@@ -16,8 +17,51 @@ interface CartItemProps {
 
 export function CartItem({ book, quantity, bookId }: CartItemProps) {
   const { updateQuantity, removeItem, isUpdatingQuantity, isRemovingItem } = useCartQuery()
+  const [error, setError] = useState<string | null>(null)
 
-  // Using bookId from cart item to ensure correct operations
+  const handleIncrement = async () => {
+    const newQuantity = quantity + 1
+    
+    // Check stock limit on client side first
+    if (newQuantity > book.stock) {
+      setError(`Only ${book.stock} copies available`)
+      return
+    }
+
+    setError(null)
+    try {
+      console.log('Increase button clicked - bookId:', bookId, 'book.title:', book.title)
+      await updateQuantity(bookId, newQuantity)
+    } catch (error: any) {
+      setError(error.message)
+    }
+  }
+
+  const handleDecrement = async () => {
+    setError(null)
+    try {
+      console.log('Decrease button clicked - bookId:', bookId, 'book.title:', book.title)
+      if (quantity > 1) {
+        await updateQuantity(bookId, quantity - 1)
+      } else {
+        await removeItem(bookId)
+      }
+    } catch (error: any) {
+      setError(error.message)
+    }
+  }
+
+  const handleRemove = async () => {
+    setError(null)
+    try {
+      console.log('Remove button clicked - bookId:', bookId, 'book.title:', book.title)
+      await removeItem(bookId)
+    } catch (error: any) {
+      setError(error.message)
+    }
+  }
+
+  const isAtMaxStock = quantity >= book.stock
 
   return (
     <Card>
@@ -48,6 +92,16 @@ export function CartItem({ book, quantity, bookId }: CartItemProps) {
             <p className="text-lg font-bold text-blue-600 mt-2">
               {formatPrice(book.price)}
             </p>
+            <p className="text-sm text-gray-500 mt-1">
+              Stock: {book.stock} available
+            </p>
+            
+            {/* Error Message */}
+            {error && (
+              <div className="text-red-600 text-sm bg-red-50 p-2 rounded mt-2">
+                {error}
+              </div>
+            )}
             
             <div className="flex items-center gap-4 mt-4">
               <div className="flex items-center gap-2">
@@ -57,10 +111,7 @@ export function CartItem({ book, quantity, bookId }: CartItemProps) {
                     variant="outline"
                     size="sm"
                     disabled={isUpdatingQuantity || isRemovingItem}
-                    onClick={() => {
-                      console.log('Decrease button clicked - bookId:', bookId, 'book.title:', book.title)
-                      updateQuantity(bookId, quantity - 1)
-                    }}
+                    onClick={handleDecrement}
                   >
                     -
                   </Button>
@@ -68,25 +119,23 @@ export function CartItem({ book, quantity, bookId }: CartItemProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={isUpdatingQuantity || isRemovingItem}
-                    onClick={() => {
-                      console.log('Increase button clicked - bookId:', bookId, 'book.title:', book.title)
-                      updateQuantity(bookId, quantity + 1)
-                    }}
+                    disabled={isUpdatingQuantity || isAtMaxStock}
+                    onClick={handleIncrement}
+                    className={isAtMaxStock ? 'opacity-50 cursor-not-allowed' : ''}
                   >
                     +
                   </Button>
                 </div>
+                {isAtMaxStock && (
+                  <span className="text-xs text-orange-600">Max stock reached</span>
+                )}
               </div>
               
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={isUpdatingQuantity || isRemovingItem}
-                onClick={() => {
-                  console.log('Remove button clicked - bookId:', bookId, 'book.title:', book.title)
-                  removeItem(bookId)
-                }}
+                disabled={isRemovingItem}
+                onClick={handleRemove}
                 className="text-red-600 hover:text-red-700"
               >
                 {isRemovingItem ? 'Removing...' : 'Remove'}

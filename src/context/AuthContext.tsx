@@ -1,6 +1,8 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 
 interface User {
   id: string
@@ -13,7 +15,7 @@ interface AuthContextType {
   user: User | null
   login: (email: string, password: string) => Promise<void>
   register: (email: string, password: string, name: string) => Promise<void>
-  logout: () => void
+  logout: () => Promise<void>
   isLoading: boolean
   isAuthenticated: boolean
   isAdmin: boolean
@@ -24,6 +26,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const router = useRouter()
+  const queryClient = useQueryClient()
 
   // Load user from localStorage on mount
   useEffect(() => {
@@ -56,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       headers:{"content-type":"application/json"},
       body:JSON.stringify({email,password})
     })
-    
+
     const data=await response.json();
     if(!response.ok) throw new Error(data.error || 'Login failed');
     
@@ -89,9 +93,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('user', JSON.stringify(data.user))
   }
 
-  const logout = () => {
-    setUser(null)
-    localStorage.removeItem('user')
+  const logout = async () => {
+    try {
+      // 1. Call logout API to clear server-side session
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include'
+      })
+
+      // 2. Clear client-side user state
+      setUser(null)
+
+      // 3. Clear all React Query cache (including cart)
+      queryClient.clear()
+
+      // 4. Clear any localStorage data
+      localStorage.removeItem('user')
+      localStorage.removeItem('cart_guest')
+      // Clear any other cart-related storage
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('cart_')) {
+          localStorage.removeItem(key)
+        }
+      })
+
+      // 5. Redirect to home page
+      router.push('/')
+      
+    } catch (error) {
+      console.error('Logout error:', error)
+      // Even if API call fails, clear client state
+      setUser(null)
+      queryClient.clear()
+      localStorage.removeItem('user')
+      router.push('/')
+    }
   }
 
   return (

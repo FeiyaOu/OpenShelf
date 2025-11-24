@@ -4,62 +4,116 @@ import Link from 'next/link'
 import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { useCartQuery } from '@/hooks/useCart'
+import { useAuthModal } from '@/hooks/useAuthModal'
+import { AuthModal } from '@/components/auth/AuthModal'
+import { ShoppingCart, User, LogOut } from 'lucide-react'
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth()
   const { getTotalItems } = useCartQuery()
+  const { isOpen, action, bookTitle, openModal, closeModal } = useAuthModal()
+
+  const handleCartClick = (e: React.MouseEvent) => {
+    if (!isAuthenticated) {
+      e.preventDefault()
+      openModal('cart')
+    }
+  }
+
+  const handleLogout = async () => {
+    await logout()
+  }
+
+  const totalItems = isAuthenticated ? getTotalItems() : 0
 
   return (
-    <nav className="bg-white shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center space-x-8">
-            <Link href="/" className="text-2xl font-bold text-blue-600">
-              BookStore
+    <>
+      <nav className="bg-white shadow-lg border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Logo */}
+            <Link href="/" className="flex items-center">
+              <span className="text-xl font-bold text-gray-900">BookStore</span>
             </Link>
-            <Link href="/books" className="text-gray-700 hover:text-blue-600">
-              Books
-            </Link>
-          </div>
-          
-          <div className="flex items-center space-x-4">
-            <Link href="/cart" className="relative text-gray-700 hover:text-blue-600">
-              Cart
-              {getTotalItems() > 0 && (
-                <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  {getTotalItems()}
-                </span>
+
+            {/* Navigation Links */}
+            <div className="hidden md:flex items-center space-x-8">
+              <Link href="/" className="text-gray-700 hover:text-gray-900">
+                Home
+              </Link>
+              <Link href="/books" className="text-gray-700 hover:text-gray-900">
+                Books
+              </Link>
+              {isAuthenticated && (
+                <Link href="/orders" className="text-gray-700 hover:text-gray-900">
+                  Orders
+                </Link>
               )}
-            </Link>
-            
-            {isAuthenticated ? (
-              <>
-                {isAdmin && (
-                  <Link href="/admin">
-                    <Button variant="outline" size="sm">Admin</Button>
+            </div>
+
+            {/* Right Side Actions */}
+            <div className="flex items-center space-x-4">
+              {/* Cart */}
+              {isAuthenticated ? (
+                <Link href="/cart" className="relative p-2 text-gray-700 hover:text-gray-900">
+                  <ShoppingCart size={24} />
+                  {totalItems > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                      {totalItems}
+                    </span>
+                  )}
+                </Link>
+              ) : (
+                <button 
+                  onClick={handleCartClick}
+                  className="relative p-2 text-gray-700 hover:text-gray-900"
+                >
+                  <ShoppingCart size={24} />
+                </button>
+              )}
+
+              {/* User Actions */}
+              {isAuthenticated ? (
+                <div className="flex items-center space-x-2">
+                  {isAdmin && (
+                    <Link href="/admin">
+                      <Button variant="outline" size="sm">Admin</Button>
+                    </Link>
+                  )}
+                  <Link href="/account" className="p-2 text-gray-700 hover:text-gray-900">
+                    <User size={24} />
                   </Link>
-                )}
-                <Link href="/account" className="text-gray-700 hover:text-blue-600">
-                  {user?.name || user?.email}
-                </Link>
-                <Button variant="ghost" size="sm" onClick={logout}>
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <>
-                <Link href="/login">
-                  <Button variant="ghost" size="sm">Login</Button>
-                </Link>
-                <Link href="/register">
-                  <Button variant="primary" size="sm">Register</Button>
-                </Link>
-              </>
-            )}
+                  <Button
+                    variant="ghost"
+                    onClick={handleLogout}
+                    className="p-2 text-gray-700 hover:text-gray-900"
+                  >
+                    <LogOut size={20} />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <Link href="/login">
+                    <Button variant="ghost">Log In</Button>
+                  </Link>
+                  <Link href="/register">
+                    <Button>Sign Up</Button>
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={isOpen}
+        onClose={closeModal}
+        action={action}
+        bookTitle={bookTitle}
+      />
+    </>
   )
 }
 
