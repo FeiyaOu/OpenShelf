@@ -23,7 +23,7 @@ export default function AdminOrdersPage() {
             Order management will be available once you implement the /api/orders endpoint.
           </p>
           <p className="text-gray-600 mt-4">
-            You'll need to:
+            You&apos;ll need to:
           </p>
           <ul className="list-disc list-inside text-gray-600 mt-2 space-y-1">
             <li>Create GET /api/orders endpoint to fetch all orders</li>

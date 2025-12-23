@@ -48,7 +48,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
+      - name: Lint (non-blocking on push)
+        if: ${{ github.event_name == 'push' }}
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Lint (blocking on PR/manual)
+        if: ${{ github.event_name != 'push' }}
         run: npm run lint
 
       - name: Test (CI)

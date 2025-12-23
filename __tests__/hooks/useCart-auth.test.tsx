@@ -38,11 +38,13 @@ function createWrapper(isAuthenticated = false) {
     ? { id: '1', email: 'test@example.com', name: 'Test User', role: 'USER' }
     : null
 
-  return ({ children }: { children: React.ReactNode }) => (
+  const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>
       {children}
     </QueryClientProvider>
   )
+  Wrapper.displayName = 'QueryClientWrapper'
+  return Wrapper
 }
 
 describe('useCart Authentication Integration', () => {
