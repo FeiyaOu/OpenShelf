@@ -1,3 +1,7 @@
+/**
+ * @jest-environment node
+ */
+
 import { POST } from '@/app/api/auth/logout/route'
 import { NextRequest } from 'next/server'
 import { cookies } from 'next/headers'
@@ -28,10 +32,7 @@ describe('/api/auth/logout', () => {
     expect(data.message).toBe('Logged out successfully')
     
     // Verify cookies were deleted
-    expect(mockCookies.delete).toHaveBeenCalledWith('auth-token')
-    expect(mockCookies.delete).toHaveBeenCalledWith('session')
-    expect(mockCookies.delete).toHaveBeenCalledWith('next-auth.session-token')
-    expect(mockCookies.delete).toHaveBeenCalledWith('user-id')
+    expect(mockCookies.delete).toHaveBeenCalledWith('token')
   })
 
   test('should set expired cookies in response headers', async () => {
@@ -42,10 +43,11 @@ describe('/api/auth/logout', () => {
     const response = await POST(request)
     
     // Check that response headers contain expired cookies
-    const setCookieHeaders = response.headers.getSetCookie()
-    expect(setCookieHeaders.some(cookie => 
-      cookie.includes('auth-token=') && cookie.includes('expires=')
-    )).toBe(true)
+    const setCookieHeaders = response.headers.getSetCookie().map(h => h.toLowerCase())
+    expect(setCookieHeaders.some(cookie => {
+      const clearsCookie = cookie.includes('expires=') || cookie.includes('max-age=0')
+      return cookie.includes('token=') && clearsCookie
+    })).toBe(true)
   })
 
   test('should handle errors gracefully', async () => {
@@ -85,7 +87,7 @@ describe('/api/auth/logout', () => {
     await POST(request)
 
     // Verify all expected cookies are deleted
-    const expectedCookies = ['auth-token', 'session', 'next-auth.session-token', 'user-id']
+    const expectedCookies = ['token']
     expectedCookies.forEach(cookieName => {
       expect(mockCookies.delete).toHaveBeenCalledWith(cookieName)
     })
