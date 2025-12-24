@@ -97,15 +97,10 @@ describe('useCart Authentication Integration', () => {
   })
 
   test('should fetch cart data when authenticated', async () => {
-    // Setup authenticated mock
-    ;(fetch as jest.Mock)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ user: { id: '1', email: 'test@example.com' } }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve([
+    ;(fetch as jest.Mock).mockResolvedValueOnce({
+      ok: true,
+      json: () =>
+        Promise.resolve([
           {
             id: 'cart1',
             bookId: 'book1',
@@ -114,11 +109,11 @@ describe('useCart Authentication Integration', () => {
               id: 'book1',
               title: 'Test Book',
               author: 'Test Author',
-              price: 10.99
-            }
-          }
+              price: 10.99,
+            },
+          },
         ]),
-      })
+    })
 
     const { result } = renderHook(() => useCartQuery(), {
       wrapper: createWrapper(true)
@@ -132,28 +127,24 @@ describe('useCart Authentication Integration', () => {
 
   test('should return correct total calculations for authenticated users', async () => {
     // Mock cart with items
-    ;(fetch as jest.Mock)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ user: { id: '1', email: 'test@example.com' } }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve([
+    ;(fetch as jest.Mock).mockResolvedValueOnce({
+      ok: true,
+      json: () =>
+        Promise.resolve([
           {
             id: 'cart1',
             bookId: 'book1',
             quantity: 2,
-            book: { id: 'book1', title: 'Book 1', price: 10.00 }
+            book: { id: 'book1', title: 'Book 1', price: 10.0 },
           },
           {
             id: 'cart2',
             bookId: 'book2',
             quantity: 1,
-            book: { id: 'book2', title: 'Book 2', price: 15.99 }
-          }
+            book: { id: 'book2', title: 'Book 2', price: 15.99 },
+          },
         ]),
-      })
+    })
 
     const { result } = renderHook(() => useCartQuery(), {
       wrapper: createWrapper(true)

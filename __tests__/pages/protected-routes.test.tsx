@@ -24,6 +24,18 @@ jest.mock('@/context/AuthContext', () => ({
   useAuth: () => mockAuthContextValue,
 }))
 
+let mockCartItems: any[] = []
+
+jest.mock('@/hooks/useCart', () => ({
+  useCartQuery: () => ({
+    items: mockCartItems,
+    isLoading: false,
+    error: null,
+    clearCart: jest.fn(),
+    getTotalPrice: jest.fn(() => 0),
+  }),
+}))
+
 global.fetch = jest.fn()
 
 function renderWithAuth(component: React.ReactElement, isAuthenticated = false) {
@@ -49,11 +61,17 @@ function renderWithAuth(component: React.ReactElement, isAuthenticated = false) 
 
 describe('Protected Routes', () => {
   const mockPush = jest.fn()
+  const mockReplace = jest.fn()
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockAuthContextValue.isAuthenticated = false
+    mockAuthContextValue.isLoading = false
+    mockAuthContextValue.user = null
+    mockCartItems = []
     ;(useRouter as jest.Mock).mockReturnValue({
       push: mockPush,
+      replace: mockReplace,
     })
   })
 
@@ -62,31 +80,21 @@ describe('Protected Routes', () => {
       renderWithAuth(<CartPage />, false)
 
       await waitFor(() => {
-        expect(mockPush).toHaveBeenCalledWith('/login')
+        expect(mockReplace).toHaveBeenCalledWith('/login?redirect=/cart')
       })
     })
 
-    test('should show login prompt for unauthenticated users', async () => {
+    test('should render nothing for unauthenticated users (client redirect)', async () => {
       renderWithAuth(<CartPage />, false)
 
       await waitFor(() => {
-        expect(screen.getByText('Please Log In')).toBeInTheDocument()
-        expect(screen.getByText('You need to log in to view your cart.')).toBeInTheDocument()
+        expect(mockReplace).toHaveBeenCalledWith('/login?redirect=/cart')
       })
+
+      expect(document.body.textContent).toBe('')
     })
 
     test('should show cart content for authenticated users', async () => {
-      // Mock cart API response
-      ;(fetch as jest.Mock)
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve({ user: { id: '1', email: 'test@example.com' } }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve([]), // Empty cart
-        })
-
       renderWithAuth(<CartPage />, true)
 
       await waitFor(() => {
@@ -96,9 +104,9 @@ describe('Protected Routes', () => {
 
     test('should show authentication loading state', () => {
       mockAuthContextValue.isLoading = true
-      renderWithAuth(<CartPage />, false)
-      
-      expect(screen.getByText('Checking authentication...')).toBeInTheDocument()
+      const { container } = renderWithAuth(<CartPage />, false)
+
+      expect(container.querySelector('.animate-pulse')).not.toBeNull()
       
       // Reset loading state
       mockAuthContextValue.isLoading = false
@@ -133,27 +141,18 @@ describe('Protected Routes', () => {
     })
 
     test('should show checkout content for authenticated users with items', async () => {
-      // Mock authenticated user and cart with items
-      ;(fetch as jest.Mock)
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve({ user: { id: '1', email: 'test@example.com' } }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve([
-            {
-              id: 'cart1',
-              bookId: 'book1',
-              quantity: 1,
-              book: {
-                id: 'book1',
-                title: 'Test Book',
-                price: 19.99
-              }
-            }
-          ]),
-        })
+      mockCartItems = [
+        {
+          id: 'cart1',
+          bookId: 'book1',
+          quantity: 1,
+          book: {
+            id: 'book1',
+            title: 'Test Book',
+            price: 19.99,
+          },
+        },
+      ]
 
       renderWithAuth(<CheckoutPage />, true)
 

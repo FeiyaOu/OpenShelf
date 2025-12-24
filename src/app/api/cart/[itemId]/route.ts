@@ -92,6 +92,10 @@ export async function PATCH(
       return NextResponse.json({ error: 'Item not found in cart' }, { status: 404 })
     }
 
+    if (!cartItem.book) {
+      return NextResponse.json({ error: 'Book not found' }, { status: 404 })
+    }
+
     // 2. Check stock availability
     if (quantity > cartItem.book.stock) {
       return NextResponse.json({ 

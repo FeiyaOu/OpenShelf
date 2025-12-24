@@ -25,6 +25,18 @@ global.ResizeObserver = class ResizeObserver {
 // Mock fetch globally
 global.fetch = jest.fn()
 
+// Polyfill Web Fetch API primitives for Node test environments that don't provide them.
+// Next.js Route Handlers rely on global Request/Response/Headers.
+try {
+  // undici is available in modern Node runtimes (and used under the hood for fetch)
+  const undici = require('undici')
+  global.Headers = global.Headers || undici.Headers
+  global.Request = global.Request || undici.Request
+  global.Response = global.Response || undici.Response
+} catch {
+  // If undici isn't available for some reason, tests that require NextRequest may fail.
+}
+
 // Mock next/navigation
 jest.mock('next/navigation', () => ({
   useRouter() {

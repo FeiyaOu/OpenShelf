@@ -1,3 +1,7 @@
+/**
+ * @jest-environment node
+ */
+
 import { POST, GET } from '@/app/api/cart/route'
 import { PATCH } from '@/app/api/cart/[itemId]/route'
 import { NextRequest } from 'next/server'
