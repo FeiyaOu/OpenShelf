@@ -14,7 +14,7 @@ const mockUseCartQuery = useCartQuery as jest.MockedFunction<typeof useCartQuery
 // Mock Next.js components
 jest.mock('next/image', () => ({
   __esModule: true,
-  default: ({ alt, ...props }: any) => <img alt={alt} {...props} />,
+  default: ({ alt, fill: _fill, ...props }: any) => <img alt={alt} {...props} />,
 }))
 
 jest.mock('next/link', () => ({

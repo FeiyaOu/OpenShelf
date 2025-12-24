@@ -17,7 +17,12 @@ describe('/api/auth/logout', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    jest.spyOn(console, 'error').mockImplementation(() => {})
     ;(cookies as jest.Mock).mockReturnValue(mockCookies)
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
   })
 
   test('should clear authentication cookies', async () => {

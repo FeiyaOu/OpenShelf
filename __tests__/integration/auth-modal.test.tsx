@@ -30,8 +30,9 @@ jest.mock('next/link', () => {
 })
 
 jest.mock('next/image', () => {
-  return function Image({ src, alt, ...props }: any) {
-    return <img src={src} alt={alt} {...props} />
+  return function Image({ src, alt, fill: _fill, ...props }: any) {
+    const normalizedSrc = typeof src === 'string' ? src : src?.src
+    return <img src={normalizedSrc} alt={alt} {...props} />
   }
 })
 
