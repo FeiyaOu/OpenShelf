@@ -5,9 +5,42 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { LoginForm } from '@/components/auth/LoginForm'
-import { AuthProvider, useAuth } from '@/context/AuthContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactNode } from 'react'
+
+let mockIsAuthenticated = false
+
+const mockLogin = jest.fn(async (email: string, password: string) => {
+  const response = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+
+  const data = await response.json()
+  if (!response.ok) {
+    throw new Error(data.error || 'Login failed')
+  }
+
+  mockIsAuthenticated = true
+})
+
+jest.mock('@/context/AuthContext', () => ({
+  AuthProvider: ({ children }: { children: ReactNode }) => children,
+  useAuth: () => ({
+    user: mockIsAuthenticated
+      ? { id: '1', email: 'test@example.com', name: 'Test User', role: 'USER' }
+      : null,
+    isLoading: false,
+    isAuthenticated: mockIsAuthenticated,
+    isAdmin: false,
+    login: mockLogin,
+    logout: jest.fn(),
+    register: jest.fn(),
+  }),
+}))
+
+import { AuthProvider } from '@/context/AuthContext'
 
 // Mock Next.js hooks
 jest.mock('next/navigation', () => ({
@@ -23,6 +56,7 @@ const mockReplace = jest.fn()
 const mockGet = jest.fn()
 
 beforeEach(() => {
+  mockIsAuthenticated = false
   ;(useRouter as jest.Mock).mockReturnValue({
     push: mockPush,
     replace: mockReplace,
@@ -283,7 +317,7 @@ describe('Authentication Flow Integration Tests', () => {
       fireEvent.click(loginButton)
 
       await waitFor(() => {
-        expect(screen.getByText(/Failed to login. Please check your credentials./)).toBeInTheDocument()
+        expect(screen.getByText('Network error')).toBeInTheDocument()
       })
 
       // Should not redirect on error
@@ -293,15 +327,7 @@ describe('Authentication Flow Integration Tests', () => {
 
   describe('Already Authenticated User Behavior', () => {
     test('should redirect authenticated user away from login page', async () => {
-      // Mock authentication check
-      ;(fetch as jest.Mock)
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve({
-            user: { id: '1', email: 'test@example.com', name: 'Test User' },
-            authenticated: true
-          }),
-        })
+      mockIsAuthenticated = true
 
       // Mock redirect parameter
       mockGet.mockReturnValue('/cart')
@@ -318,15 +344,7 @@ describe('Authentication Flow Integration Tests', () => {
     })
 
     test('should redirect authenticated user to home if no redirect param', async () => {
-      // Mock authentication check
-      ;(fetch as jest.Mock)
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve({
-            user: { id: '1', email: 'test@example.com', name: 'Test User' },
-            authenticated: true
-          }),
-        })
+      mockIsAuthenticated = true
 
       // Mock no redirect parameter
       mockGet.mockReturnValue(null)

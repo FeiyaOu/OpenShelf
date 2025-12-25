@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/Button'
 
 export default function CheckoutPage() {
   const router = useRouter()
-  const { user, isAuthenticated, isLoading } = useAuth()
-  const { items, getTotalPrice, clearCart } = useCartQuery()
+  const { isAuthenticated, isLoading } = useAuth()
+  const { items, clearCart } = useCartQuery()
   const [isProcessing, setIsProcessing] = useState(false)
 
   // Redirect to login if not authenticated
@@ -61,27 +61,24 @@ export default function CheckoutPage() {
     setIsProcessing(true)
     
     try {
-      // TODO: Replace with actual API call
-      // const response = await fetch('/api/checkout', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({
-      //     shippingData,
-      //     items: items.map(item => ({
-      //       bookId: item.bookId,
-      //       quantity: item.quantity,
-      //     })),
-      //   }),
-      // })
-      
-      // For now, simulate order creation
-      console.log('Order data:', { shippingData, items })
-      
-      // Clear cart and redirect
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ shippingData }),
+        credentials: 'include',
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null)
+        const message = errorData?.error || 'There was an error processing your order. Please try again.'
+        alert(message)
+        return
+      }
+
+      // Server clears the cart; this keeps client cache in sync.
       clearCart()
       router.push('/account?order=success')
     } catch (error) {
-      console.error('Error processing order:', error)
       alert('There was an error processing your order. Please try again.')
     } finally {
       setIsProcessing(false)

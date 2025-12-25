@@ -71,13 +71,13 @@ describe('BookDetail Authentication Integration', () => {
     expect(screen.getByText('Test Book')).toBeInTheDocument()
     expect(screen.getByText('by Test Author')).toBeInTheDocument()
     expect(screen.getByText('$19.99')).toBeInTheDocument()
-    expect(screen.getByText('In Stock (5 available)')).toBeInTheDocument()
+    expect(screen.getByText(/only\s+5\s+left in stock/i)).toBeInTheDocument()
   })
 
   test('should show add to cart button when not authenticated', async () => {
     renderWithAuth(false)
 
-    const addToCartBtn = screen.getByRole('button', { name: /add to cart/i })
+    const addToCartBtn = screen.getByRole('button', { name: /add.*to cart/i })
     expect(addToCartBtn).toBeInTheDocument()
     expect(addToCartBtn).not.toBeDisabled()
   })
@@ -85,7 +85,7 @@ describe('BookDetail Authentication Integration', () => {
   test('should not make API call when clicking add to cart while not authenticated', async () => {
     renderWithAuth(false)
 
-    const addToCartBtn = screen.getByRole('button', { name: /add to cart/i })
+    const addToCartBtn = screen.getByRole('button', { name: /add.*to cart/i })
     fireEvent.click(addToCartBtn)
 
     // Wait a moment to ensure no API call is made
@@ -118,7 +118,7 @@ describe('BookDetail Authentication Integration', () => {
     renderWithAuth(true)
 
     await waitFor(() => {
-      const addToCartBtn = screen.getByRole('button', { name: /add to cart/i })
+      const addToCartBtn = screen.getByRole('button', { name: /add.*to cart/i })
       fireEvent.click(addToCartBtn)
     })
 
@@ -154,8 +154,7 @@ describe('BookDetail Authentication Integration', () => {
       </QueryClientProvider>
     )
 
-    expect(screen.getByText('Out of Stock')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /add to cart/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Out of Stock' })).toBeDisabled()
   })
 
   test('should show book description when available', () => {

@@ -6,32 +6,19 @@ export async function POST(request: NextRequest) {
     // Clear all authentication cookies
     const cookieStore = await cookies()
     
-    // Clear the main auth token
-    cookieStore.delete('auth-token')
-    
-    // Clear any session cookies
-    cookieStore.delete('session')
-    cookieStore.delete('next-auth.session-token')
-    
-    // Clear any other auth-related cookies you might have
-    cookieStore.delete('user-id')
+    // Clear the main auth token used by middleware/login/register
+    cookieStore.delete('token')
     
     // Create response with success message
     const response = NextResponse.json({ message: 'Logged out successfully' })
     
     // Set cookies with past expiration to ensure they're cleared
-    response.cookies.set('auth-token', '', {
+    response.cookies.set('token', '', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: 'lax',
+      path: '/',
       expires: new Date(0) // Past date to clear cookie
-    })
-    
-    response.cookies.set('session', '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      expires: new Date(0)
     })
 
     return response

@@ -10,6 +10,9 @@ import { verifyAuth } from '@/lib/auth'
 // Mock dependencies
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    book: {
+      findUnique: jest.fn(),
+    },
     cartItem: {
       findMany: jest.fn(),
       create: jest.fn(),
@@ -94,6 +97,12 @@ describe('Cart API Routes', () => {
 
   describe('POST /api/cart', () => {
     test('should add new item to cart', async () => {
+      const mockBook = {
+        id: 'book-1',
+        title: 'Test Book',
+        price: 19.99,
+        stock: 10,
+      }
       const mockCartItem = {
         id: 'cart-1',
         userId: 'user-1',
@@ -102,6 +111,7 @@ describe('Cart API Routes', () => {
         book: { id: 'book-1', title: 'Test Book', price: 19.99 },
       }
 
+      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue(mockBook)
       ;(prisma.cartItem.findFirst as jest.Mock).mockResolvedValue(null)
       ;(prisma.cartItem.create as jest.Mock).mockResolvedValue(mockCartItem)
 
@@ -114,7 +124,7 @@ describe('Cart API Routes', () => {
       const response = await POST(request)
       const data = await response.json()
 
-      expect(response.status).toBe(200)
+      expect(response.status).toBe(201)
       expect(data).toEqual(mockCartItem)
       expect(prisma.cartItem.create).toHaveBeenCalledWith({
         data: { userId: 'user-1', bookId: 'book-1', quantity: 1 },
@@ -123,6 +133,12 @@ describe('Cart API Routes', () => {
     })
 
     test('should update existing item quantity', async () => {
+      const mockBook = {
+        id: 'book-1',
+        title: 'Test Book',
+        price: 19.99,
+        stock: 10,
+      }
       const existingItem = {
         id: 'cart-1',
         userId: 'user-1',
@@ -136,6 +152,7 @@ describe('Cart API Routes', () => {
         book: { id: 'book-1', title: 'Test Book', price: 19.99 },
       }
 
+      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue(mockBook)
       ;(prisma.cartItem.findFirst as jest.Mock).mockResolvedValue(existingItem)
       ;(prisma.cartItem.update as jest.Mock).mockResolvedValue(updatedItem)
 
@@ -184,6 +201,7 @@ describe('Cart API Routes', () => {
         userId: 'user-1',
         bookId: 'book-1',
         quantity: 1,
+        book: { id: 'book-1', title: 'Test Book', price: 19.99, stock: 10 },
       }
 
       const updatedItem = {

@@ -119,7 +119,7 @@ export function CartItem({ book, quantity, bookId }: CartItemProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={isUpdatingQuantity || isAtMaxStock}
+                    disabled={isUpdatingQuantity || isRemovingItem || isAtMaxStock}
                     onClick={handleIncrement}
                     className={isAtMaxStock ? 'opacity-50 cursor-not-allowed' : ''}
                   >

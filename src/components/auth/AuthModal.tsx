@@ -97,7 +97,7 @@ export function AuthModal({ isOpen, onClose, action, bookTitle }: AuthModalProps
             
             {/* Additional Info */}
             <p className="text-xs text-gray-500 mt-4">
-              Don't have an account? Sign up to start building your library!
+              Don&apos;t have an account? Sign up to start building your library!
             </p>
           </div>
         </div>
