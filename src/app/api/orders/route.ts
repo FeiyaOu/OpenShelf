@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { verifyAuth } from '@/lib/auth'
 
 /**
  * GET /api/orders
@@ -23,41 +24,46 @@ import { prisma } from '@/lib/prisma'
  */
 export async function GET(request: NextRequest) {
   try {
-    // TODO: Verify authentication
-    // const user = await verifyAuth(request)
-    // if (!user) {
-    //   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    // }
+    const user = await verifyAuth(request)
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
 
     const searchParams = request.nextUrl.searchParams
     const status = searchParams.get('status')
 
-    // TODO: Build where clause
-    // const where: any = {}
-    // if (user.role !== 'ADMIN') {
-    //   where.userId = user.id
-    // }
-    // if (status) {
-    //   where.status = status
-    // }
+    const allowedStatuses = ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'] as const
+    const where: { userId?: string; status?: (typeof allowedStatuses)[number] } = {}
 
-    // TODO: Fetch orders
-    // const orders = await prisma.order.findMany({
-    //   where,
-    //   include: {
-    //     items: {
-    //       include: {
-    //         book: true,
-    //       },
-    //     },
-    //   },
-    //   orderBy: { createdAt: 'desc' },
-    // })
+    if (user.role !== 'ADMIN') {
+      where.userId = user.id
+    }
 
-    return NextResponse.json(
-      { error: 'Not implemented yet. Please implement the orders retrieval logic.' },
-      { status: 501 }
-    )
+    if (status) {
+      const normalizedStatus = status.trim().toUpperCase()
+      const isValid = (allowedStatuses as readonly string[]).includes(normalizedStatus)
+      if (!isValid) {
+        return NextResponse.json(
+          { error: 'Invalid status' },
+          { status: 400 }
+        )
+      }
+      where.status = normalizedStatus as (typeof allowedStatuses)[number]
+    }
+
+    const orders = await prisma.order.findMany({
+      where,
+      include: {
+        items: {
+          include: {
+            book: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    })
+
+    return NextResponse.json(orders, { status: 200 })
   } catch (error) {
     return NextResponse.json(
       { error: 'Internal server error' },
