@@ -8,9 +8,10 @@ import { formatPrice, formatCondition } from '@/lib/utils'
 interface BookTableProps {
   books: Book[]
   onDelete: (id: string) => void
+  onEdit: (id: string) => void
 }
 
-export function BookTable({ books, onDelete }: BookTableProps) {
+export function BookTable({ books, onDelete,onEdit }: BookTableProps) {
   if (books.length === 0) {
     return (
       <div className="text-center py-12">
@@ -66,7 +67,7 @@ export function BookTable({ books, onDelete }: BookTableProps) {
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                 <Link href={`/admin/books/${book.id}`}>
-                  <Button variant="outline" size="sm" className="mr-2">
+                  <Button variant="outline" size="sm" className="mr-2" onClick={() => onEdit(book.id)}>
                     Edit
                   </Button>
                 </Link>
