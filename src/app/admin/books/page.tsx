@@ -40,6 +40,7 @@ export default function AdminBooksPage() {
   }
 
   const handleEdit = (bookId: string) => {
+    setEditingBook(books.find((b) => b.id === bookId) || null)
     router.push(`/admin/books/${bookId}`)
   }
 
@@ -52,9 +53,17 @@ export default function AdminBooksPage() {
       // if (response.ok) {
       //   fetchBooks()
       // }
+      const response = await fetch(`/api/books/${bookId}`, { method: 'DELETE' })
+      
+      if (response.ok) {
+         fetchBooks()
+       }
+      else{
+        throw new Error('Failed to delete book')
+      } 
       console.log('Delete book:', bookId)
       // For now, just remove from local state
-      setBooks(books.filter((b) => b.id !== bookId))
+      // setBooks(books.filter((b) => b.id !== bookId))
     } catch (error) {
       console.error('Error deleting book:', error)
     }
@@ -65,20 +74,20 @@ export default function AdminBooksPage() {
       // TODO: Replace with actual API call
       // const url = editingBook ? `/api/books/${editingBook.id}` : '/api/books'
       // const method = editingBook ? 'PUT' : 'POST'
-      // const response = await fetch(url, {
-      //   method,
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(data),
-      // })
-      // if (response.ok) {
-      //   fetchBooks()
-      //   setShowForm(false)
-      //   setEditingBook(null)
-      // }
-      console.log('Submit book:', data)
-      setShowForm(false)
-      setEditingBook(null)
-      fetchBooks()
+      const url = '/api/books'
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (response.ok) {
+        fetchBooks()
+        setShowForm(false)
+        setEditingBook(null)
+      }
+
+      /////
+    
     } catch (error) {
       console.error('Error saving book:', error)
     }
@@ -95,7 +104,7 @@ export default function AdminBooksPage() {
           Back to List
         </Button>
         <BookForm
-          book={editingBook}
+         
           onSubmit={handleSubmit}
           onCancel={() => {
             setShowForm(false)
@@ -115,7 +124,7 @@ export default function AdminBooksPage() {
 
       <Card>
         <CardContent className="p-6">
-          <BookTable books={books} onDelete={handleDelete} />
+          <BookTable books={books} onDelete={handleDelete} onEdit={handleEdit} />
         </CardContent>
       </Card>
     </div>

@@ -169,7 +169,7 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
             placeholder="https://example.com/image.jpg"
           />
           <div className="flex gap-4">
-            <Button type="submit" className="flex-1">
+            <Button type="submit" className="flex-1" onClick={handleSubmit}>
               {book ? 'Update Book' : 'Create Book'}
             </Button>
             <Button type="button" variant="outline" onClick={onCancel} className="flex-1">

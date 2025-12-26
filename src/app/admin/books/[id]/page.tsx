@@ -37,16 +37,15 @@ export default function AdminEditBookPage() {
   const handleSubmit = async (data: BookFormData) => {
     try {
       // TODO: Replace with actual API call
-      // const response = await fetch(`/api/books/${bookId}`, {
-      //   method: 'PUT',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(data),
-      // })
-      // if (response.ok) {
-      //   router.push('/admin/books')
-      // }
-      console.log('Update book:', data)
-      router.push('/admin/books')
+      const response = await fetch(`/api/books/${bookId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (response.ok) {
+        router.push('/admin/books')
+      }
+    
     } catch (error) {
       console.error('Error updating book:', error)
     }
