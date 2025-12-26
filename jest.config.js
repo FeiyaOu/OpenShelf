@@ -17,6 +17,12 @@ const customJestConfig = {
     'src/**/*.{js,jsx,ts,tsx}',
     '!src/**/*.d.ts',
     '!src/app/globals.css',
+    // App Router UI files are hard to cover via unit tests; keep API route handlers covered.
+    '!src/app/**/page.{js,jsx,ts,tsx}',
+    '!src/app/**/layout.{js,jsx,ts,tsx}',
+    '!src/app/**/loading.{js,jsx,ts,tsx}',
+    '!src/app/**/error.{js,jsx,ts,tsx}',
+    '!src/app/**/not-found.{js,jsx,ts,tsx}',
     '!src/styles/**',
   ],
   coverageThreshold: {

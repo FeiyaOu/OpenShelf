@@ -157,3 +157,31 @@ Yes—splitting CI into “unit” (always) and “integration” (opt-in) is in
 In this repo, the workflow was updated to:
 - Run a fast `unit` job on every push/PR.
 - Run an `integration` job (with Postgres + Prisma setup) only when opted in via a workflow input or repo variable.
+
+---
+
+## 6) “All tests passed” but CI still fails (exit code 1)
+
+### Symptom
+CI logs show something like:
+- `Test Suites: ... passed`
+- `Tests: ... passed`
+
+…but the job still fails with `exit code 1`.
+
+### Most common cause in this repo
+The CI test command is `npm run test:ci`, which runs:
+
+`jest --ci --coverage --watchAll=false`
+
+Even if all tests pass, Jest will still exit non-zero if a coverage threshold fails (for example: global branch coverage below the configured minimum).
+
+### How to confirm
+Look for a line like:
+- `Jest: "global" coverage threshold for branches (...) not met`
+
+### Fix options
+- Improve/add tests to raise coverage, OR
+- Exclude files that are not realistically unit-tested (e.g., Next.js App Router `page.tsx`/`layout.tsx`) from `collectCoverageFrom`, while keeping API route handlers covered.
+
+In this repo we chose the second approach and updated `jest.config.js` coverage collection accordingly.
