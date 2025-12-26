@@ -11,10 +11,10 @@ export default function AdminDashboard() {
   })
 
   useEffect(() => {
-    // TODO: Fetch stats from API
-    // fetch('/api/admin/stats')
-    //   .then(res => res.json())
-    //   .then(data => setStats(data))
+   
+     fetch('/api/admin/stats')
+       .then(res => res.json())
+       .then(data => setStats(data))
   }, [])
 
   return (
