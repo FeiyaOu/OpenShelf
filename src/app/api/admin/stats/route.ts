@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    const totalRevenue = totalRevenueResult._sum.totalAmount || 0
+    const totalRevenue = totalRevenueResult._sum.total || 0
 
     return NextResponse.json({
       totalUsers,
