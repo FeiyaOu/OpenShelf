@@ -60,7 +60,7 @@ export default function AccountPage() {
             <div className="space-y-2">
               <p><strong>Name:</strong> {user?.name || 'Not set'}</p>
               <p><strong>Email:</strong> {user?.email}</p>
-              <p><strong>Role:</strong> {user?.role}</p>
+              {/* <p><strong>Role:</strong> {user?.role}</p> */}
             </div>
           </CardContent>
         </Card>

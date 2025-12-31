@@ -96,8 +96,7 @@ export default function CheckoutPage() {
           {/* Payment Section - To be implemented */}
           <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
             <p className="text-sm text-yellow-800">
-              <strong>Note:</strong> Payment integration is to be implemented. 
-              This is where you would add Stripe or other payment gateway integration.
+              <strong>Note:</strong> You pay on delivery. Payment gateway integration coming soon!  
             </p>
           </div>
         </div>
