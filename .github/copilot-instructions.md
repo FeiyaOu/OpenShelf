@@ -42,3 +42,20 @@
 - Jest is configured via `next/jest` (`jest.config.js`).
 - `jest.setup.js` globally mocks `next/navigation`, `@/lib/prisma`, and `@/context/AuthContext`.
 - API route tests often run under `@jest-environment node` and **import handler functions directly** (e.g. `__tests__/api/cart.test.ts` imports `GET/POST/DELETE`). When changing handlers, keep these tests’ call style working.
+
+
+## Chat keyword: genmd (export Q&A to docs)
+
+When the user sends a message that is exactly `genmd`, treat it as a command:
+
+- Create a new Markdown file under `docs/`.
+- The file must include:
+  - A title like `# Q&A: <short topic>`
+  - `## User question` containing the most recent user question (verbatim).
+  - `## Assistant answer (exact)` containing your entire exact most recent answer (verbatim).
+- Use a filename like: `docs/QA_<TOPIC>_<YYYY-MM-DD>.md` (topic in ALL_CAPS with underscores).
+- After creating the file, respond with a single markdown link to it.
+
+If the user sends `genmd <title>`, use `<title>` (sanitized) for both the document title and filename.
+
+If there is no recent Q&A available to export (e.g., conversation just started), ask the user which message(s) to export.

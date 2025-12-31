@@ -1,6 +1,59 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/auth'
+import { BookCondition } from '@prisma/client'
+import { Prisma } from '@prisma/client'
+
+function badRequest(message: string) {
+  return NextResponse.json({ error: message }, { status: 400 })
+}
+
+function parseBookPayload(body: any) {
+  const title = typeof body?.title === 'string' ? body.title.trim() : ''
+  const author = typeof body?.author === 'string' ? body.author.trim() : ''
+  const isbn = typeof body?.isbn === 'string' ? body.isbn.trim() : ''
+  const description = typeof body?.description === 'string' ? body.description.trim() : ''
+  const category = Array.isArray(body?.category)
+    ? body.category
+        .filter((x: unknown) => typeof x === 'string')
+        .map((s: string) => s.trim())
+        .filter(Boolean)
+        .join(', ')
+    : typeof body?.category === 'string'
+      ? body.category.trim()
+      : ''
+  const imageUrl = typeof body?.imageUrl === 'string' ? body.imageUrl.trim() : ''
+
+  const price = typeof body?.price === 'number' ? body.price : Number(body?.price)
+  const stock = Number.parseInt(String(body?.stock ?? ''), 10)
+
+  if (!title) return { ok: false as const, error: 'Title is required' }
+  if (!author) return { ok: false as const, error: 'Author is required' }
+  if (!category) return { ok: false as const, error: 'Category is required' }
+  if (!Number.isFinite(price)) return { ok: false as const, error: 'Price must be a valid number' }
+  if (!Number.isFinite(stock)) return { ok: false as const, error: 'Stock must be a valid integer' }
+  if (stock < 0) return { ok: false as const, error: 'Stock cannot be negative' }
+
+  const condition = body?.condition
+  if (!Object.values(BookCondition).includes(condition)) {
+    return { ok: false as const, error: 'Condition is invalid' }
+  }
+
+  return {
+    ok: true as const,
+    data: {
+      title,
+      author,
+      isbn: isbn || null,
+      description: description || null,
+      price,
+      condition,
+      category,
+      imageUrl: imageUrl || null,
+      stock,
+    },
+  }
+}
 
 /**
  * GET /api/books/[id]
@@ -64,25 +117,25 @@ export async function PUT(
 
     const body = await request.json()
 
-    // TODO: Validate request body
+    const parsed = parseBookPayload(body)
+    if (!parsed.ok) {
+      return badRequest(parsed.error)
+    }
 
     const book = await prisma.book.update({
       where: { id },
-      data: {
-        title: body.title,
-        author: body.author,
-        isbn: body.isbn || null,
-        description: body.description || null,
-        price: parseFloat(body.price),
-        condition: body.condition,
-        category: body.category,
-        imageUrl: body.imageUrl || null,
-        stock: parseInt(body.stock) || 1,
-      },
+      data: parsed.data,
     })
 
     return NextResponse.json(book)
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const target = Array.isArray(error.meta?.target) ? error.meta?.target : []
+      if (target.includes('isbn')) {
+        return badRequest('ISBN already exists')
+      }
+      return badRequest('Unique constraint violation')
+    }
     console.error('Error updating book:', error)
     return NextResponse.json(
       { error: 'Failed to update book' },
