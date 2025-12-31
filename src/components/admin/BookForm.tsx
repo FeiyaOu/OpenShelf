@@ -38,6 +38,13 @@ const categories = [
   'Coming-of-age',
 ]
 
+function splitCategoryTags(value: string): string[] {
+  return value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
 export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
   const [formData, setFormData] = useState<BookFormData>({
     title: '',
@@ -50,6 +57,8 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
     imageUrl: '',
     stock: '1',
   })
+
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
 
   useEffect(() => {
     if (book) {
@@ -64,6 +73,8 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
         imageUrl: book.imageUrl || '',
         stock: book.stock.toString(),
       })
+
+      setSelectedCategories(splitCategoryTags(book.category))
     }
   }, [book])
 
@@ -73,7 +84,10 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    onSubmit(formData)
+
+    // Persist multiple categories by joining them into the existing `category` string field.
+    const category = selectedCategories.join(', ')
+    onSubmit({ ...formData, category })
   }
 
   return (
@@ -146,21 +160,26 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Category
+              Categories
             </label>
             <select
-              value={formData.category}
-              onChange={(e) => handleChange('category', e.target.value)}
+              multiple
+              value={selectedCategories}
+              onChange={(e) => {
+                const next = Array.from(e.target.selectedOptions).map((opt) => opt.value)
+                setSelectedCategories(next)
+                handleChange('category', next.join(', '))
+              }}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             >
-              <option value="">Select a category</option>
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
               ))}
             </select>
+            <p className="text-xs text-gray-500 mt-1">Hold Cmd (Mac) / Ctrl (Windows) to select multiple.</p>
           </div>
           <Input
             label="Image URL"
@@ -169,7 +188,7 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
             placeholder="https://example.com/image.jpg"
           />
           <div className="flex gap-4">
-            <Button type="submit" className="flex-1" onClick={handleSubmit}>
+            <Button type="submit" className="flex-1">
               {book ? 'Update Book' : 'Create Book'}
             </Button>
             <Button type="button" variant="outline" onClick={onCancel} className="flex-1">

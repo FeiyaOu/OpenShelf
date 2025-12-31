@@ -65,7 +65,7 @@ export function BookDetail({ book }: BookDetailProps) {
               src={book.imageUrl}
               alt={book.title}
               fill
-              className="object-cover"
+              className="object-contain"
             />
           ) : (
             <div className="flex items-center justify-center h-full text-gray-400">
