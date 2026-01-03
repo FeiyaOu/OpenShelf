@@ -4,7 +4,11 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { middleware, config } from '../../middleware'
-import jwt from 'jsonwebtoken'
+import { jwtVerify } from 'jose'
+import { TextDecoder, TextEncoder } from 'util'
+
+;(global as any).TextEncoder = TextEncoder
+;(global as any).TextDecoder = TextDecoder
 
 // Mock Next.js server components
 jest.mock('next/server', () => ({
@@ -21,9 +25,9 @@ jest.mock('next/server', () => ({
   }
 }))
 
-// Mock jwt
-jest.mock('jsonwebtoken', () => ({
-  verify: jest.fn()
+// Mock jose (Edge-compatible JWT verification)
+jest.mock('jose', () => ({
+  jwtVerify: jest.fn()
 }))
 
 // Mock environment variables
@@ -53,9 +57,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockImplementation(() => {
-        throw new Error('Invalid token')
-      })
+      ;(jwtVerify as jest.Mock).mockRejectedValue(new Error('Invalid token'))
 
       const response = await middleware(mockRequest)
 
@@ -158,7 +160,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockReturnValue({ userId: 'user123' })
+      ;(jwtVerify as jest.Mock).mockResolvedValue({ payload: { userId: 'user123' } })
 
       const response = await middleware(mockRequest)
 
@@ -177,7 +179,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockReturnValue({ userId: 'user123' })
+      ;(jwtVerify as jest.Mock).mockResolvedValue({ payload: { userId: 'user123' } })
 
       const response = await middleware(mockRequest)
 
@@ -196,7 +198,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockReturnValue({ userId: 'admin123' })
+      ;(jwtVerify as jest.Mock).mockResolvedValue({ payload: { userId: 'admin123' } })
 
       const response = await middleware(mockRequest)
 
@@ -287,7 +289,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockReturnValue({ userId: 'user123' })
+      ;(jwtVerify as jest.Mock).mockResolvedValue({ payload: { userId: 'user123' } })
 
       const response = await middleware(mockRequest)
 
@@ -307,7 +309,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockReturnValue({ userId: 'user123' })
+      ;(jwtVerify as jest.Mock).mockResolvedValue({ payload: { userId: 'user123' } })
 
       const response = await middleware(mockRequest)
 
@@ -329,9 +331,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockImplementation(() => {
-        throw new Error('Invalid token')
-      })
+      ;(jwtVerify as jest.Mock).mockRejectedValue(new Error('Invalid token'))
 
       const response = await middleware(mockRequest)
 
@@ -356,9 +356,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockImplementation(() => {
-        throw new Error('Invalid token')
-      })
+      ;(jwtVerify as jest.Mock).mockRejectedValue(new Error('Invalid token'))
 
       const mockRedirectResponse = {
         status: 302,
@@ -440,9 +438,7 @@ describe('Authentication Middleware', () => {
         }
       } as unknown as NextRequest
 
-      ;(jwt.verify as jest.Mock).mockImplementation(() => {
-        throw new Error('Invalid token')
-      })
+      ;(jwtVerify as jest.Mock).mockRejectedValue(new Error('Invalid token'))
 
       const response = await middleware(mockRequest)
 

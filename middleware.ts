@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import jwt from 'jsonwebtoken'
+import { jwtVerify } from 'jose'
 
 // Define protected routes that require authentication
 const protectedRoutes = [
@@ -25,8 +25,8 @@ const publicRoutes = [
 // Function to verify JWT token using existing auth approach
 async function verifyToken(token: string): Promise<boolean> {
   try {
-    const secret = process.env.JWT_SECRET || 'your-secret-key'
-    jwt.verify(token, secret)
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'your-secret-key')
+    await jwtVerify(token, secret)
     return true
   } catch (error) {
     return false
