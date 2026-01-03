@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer'
 import { CartProvider } from '@/context/CartContext'
 import { AuthProvider } from '@/context/AuthContext'
 import QueryProvider from '@/providers/queryProvider'
+import { Suspense } from 'react'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -28,7 +29,7 @@ export default function RootLayout({
             <div className="min-h-screen flex flex-col">
               <Header />
               <main className="flex-grow">
-                {children}
+                <Suspense fallback={null}>{children}</Suspense>
               </main>
               <Footer />
             </div>
