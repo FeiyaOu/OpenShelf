@@ -1,8 +1,26 @@
 import { Card, CardContent } from '@/components/ui/Card'
+import Image from 'next/image'
 
 export default function AboutPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Decorative side image (sits in the padding area behind the Card) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 hidden sm:block w-40 sm:w-44 lg:w-52"
+      >
+        <div className="absolute right-0 top-24 opacity-80">
+          <Image
+            src="https://project4-bookstore-books-images.s3.us-east-2.amazonaws.com/about1.png"
+            alt=""
+            width={260}
+            height={520}
+            className="h-auto w-full object-contain"
+            priority
+          />
+        </div>
+      </div>
+
       <header className="text-center mb-10">
         <h1 className="text-4xl sm:text-5xl font-bold text-gray-900">About Us</h1>
         <p className="mt-3 text-lg text-gray-600">
