@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { verifyAuth } from '@/lib/auth'
 
 const allowedStatuses = ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'] as const
+type AllowedStatus = (typeof allowedStatuses)[number]
 
 function getOrderIdFromRequest(request: NextRequest, params?: { id?: string }) {
   const fromParams = params?.id
@@ -66,10 +67,6 @@ export async function PATCH(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    if (user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-    }
-
     const resolvedParams = await (params as any)
     const orderId = getOrderIdFromRequest(request, resolvedParams)
     if (!orderId) {
@@ -86,6 +83,82 @@ export async function PATCH(
     const isValid = (allowedStatuses as readonly string[]).includes(normalizedStatus)
     if (!isValid) {
       return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
+    }
+
+    // Regular users can only cancel their own orders while PENDING/PROCESSING.
+    if (user.role !== 'ADMIN') {
+      if (normalizedStatus !== 'CANCELLED') {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      }
+
+      const cancellableStatuses: AllowedStatus[] = ['PENDING', 'PROCESSING']
+
+      const updated = await prisma.$transaction(async (tx) => {
+        const order = await tx.order.findUnique({
+          where: { id: orderId },
+          include: {
+            items: true,
+          },
+        })
+
+        if (!order) return null
+        if (order.userId !== user.id) {
+          return 'FORBIDDEN' as const
+        }
+
+        if (!cancellableStatuses.includes(order.status as AllowedStatus)) {
+          return 'NOT_CANCELLABLE' as const
+        }
+
+        // Guard against double-cancel + race conditions.
+        const result = await tx.order.updateMany({
+          where: {
+            id: orderId,
+            userId: user.id,
+            status: { in: cancellableStatuses },
+          },
+          data: { status: 'CANCELLED' },
+        })
+
+        if (result.count !== 1) {
+          return 'NOT_CANCELLABLE' as const
+        }
+
+        // Restock items.
+        await Promise.all(
+          (order.items || []).map((item) =>
+            tx.book.update({
+              where: { id: item.bookId },
+              data: { stock: { increment: item.quantity } },
+            })
+          )
+        )
+
+        return tx.order.findUnique({
+          where: { id: orderId },
+          include: {
+            items: {
+              include: {
+                book: true,
+              },
+            },
+          },
+        })
+      })
+
+      if (updated === null) {
+        return NextResponse.json({ error: 'Order not found' }, { status: 404 })
+      }
+
+      if (updated === 'FORBIDDEN') {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      }
+
+      if (updated === 'NOT_CANCELLABLE') {
+        return NextResponse.json({ error: 'Order cannot be cancelled' }, { status: 400 })
+      }
+
+      return NextResponse.json(updated, { status: 200 })
     }
 
     const updated = await prisma.order.update({
