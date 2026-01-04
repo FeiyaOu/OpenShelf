@@ -95,6 +95,8 @@ jest.mock('@/context/AuthContext', () => ({
     login: jest.fn(),
     logout: jest.fn(),
     register: jest.fn(),
+    refreshMe: jest.fn(),
+    updateProfile: jest.fn(),
   }),
   AuthProvider: ({ children }) => children,
 }))
