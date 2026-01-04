@@ -3,13 +3,13 @@ import Image from 'next/image'
 
 export default function AboutPage() {
   return (
-    <div className="relative max-w-3xl mx-auto px-4 py-12 sm:pl-6 sm:pr-24 lg:pl-8 lg:pr-32">
+    <div className="relative max-w-3xl mx-auto px-4 py-12 sm:pl-24 sm:pr-6 lg:pl-32 lg:pr-8">
       {/* Decorative side image (sits in the padding area behind the Card) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 hidden sm:block w-40 sm:w-44 lg:w-52 z-20"
+        className="pointer-events-none absolute inset-y-0 left-0 hidden sm:block w-40 sm:w-44 lg:w-52 z-20"
       >
-        <div className="absolute right-4 top-6 sm:right-6 lg:right-8">
+        <div className="absolute left-4 top-6 sm:left-6 lg:left-8">
           <Image
             src="https://project4-bookstore-books-images.s3.us-east-2.amazonaws.com/about2.png"
             alt=""
