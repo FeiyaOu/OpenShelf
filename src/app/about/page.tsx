@@ -7,11 +7,11 @@ export default function AboutPage() {
       {/* Decorative side image (sits in the padding area behind the Card) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 hidden sm:block w-40 sm:w-44 lg:w-52"
+        className="pointer-events-none absolute inset-y-0 right-0 hidden sm:block w-40 sm:w-44 lg:w-52 -z-10"
       >
-        <div className="absolute right-0 top-24 opacity-80">
+        <div className="absolute right-0 top-6 ">
           <Image
-            src="https://project4-bookstore-books-images.s3.us-east-2.amazonaws.com/about1.png"
+            src="https://project4-bookstore-books-images.s3.us-east-2.amazonaws.com/about2.png"
             alt=""
             width={260}
             height={520}
@@ -21,14 +21,14 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <header className="text-center mb-10">
+      <header className="relative z-10 text-center mb-10">
         <h1 className="text-4xl sm:text-5xl font-bold text-gray-900">About Us</h1>
         <p className="mt-3 text-lg text-gray-600">
           Welcome to the second life of great stories.
         </p>
       </header>
 
-      <Card>
+      <Card className="relative z-10">
         <CardContent className="p-8 sm:p-10">
           <div className="space-y-6 text-gray-700 leading-relaxed">
             <p>
