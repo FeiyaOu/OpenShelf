@@ -75,3 +75,15 @@ export async function updateOrderStatus(
   await assertOk(response)
   return response.json()
 }
+
+export async function cancelOrder(orderId: string): Promise<AdminOrder> {
+  const response = await fetch(`/api/orders/${orderId}`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'CANCELLED' }),
+  })
+
+  await assertOk(response)
+  return response.json()
+}

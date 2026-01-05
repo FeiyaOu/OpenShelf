@@ -1,11 +1,13 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
 import type { OrderStatus } from '@/lib/types'
 import { useAccountPage } from '@/hooks/useAccountPage'
+import { useAuth } from '@/context/AuthContext'
 
 type Order = {
   id: string
@@ -29,6 +31,27 @@ export default function AccountPage() {
     retryOrders,
   } = useAccountPage()
 
+  const { updateProfile, refreshMe } = useAuth()
+
+  const [activeForm, setActiveForm] = useState<'none' | 'profile' | 'password'>('none')
+
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
+
+  const initialName = useMemo(() => user?.name ?? '', [user?.name])
+  const initialEmail = useMemo(() => user?.email ?? '', [user?.email])
+
+  useEffect(() => {
+    setName(initialName)
+    setEmail(initialEmail)
+  }, [initialEmail, initialName])
+
   const handleRetryOrders = useCallback(async () => {
     try {
       await retryOrders()
@@ -36,6 +59,92 @@ export default function AccountPage() {
       console.error('Error retrying orders:', e)
     }
   }, [retryOrders])
+
+  const handleSaveProfile = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault()
+      setSaveError(null)
+      setSaveSuccess(null)
+
+      const trimmedName = name.trim()
+      const trimmedEmail = email.trim()
+      const updates: {
+        name?: string
+        email?: string
+      } = {}
+
+      if (trimmedName !== initialName) updates.name = trimmedName
+      if (trimmedEmail !== initialEmail) updates.email = trimmedEmail
+
+      if (Object.keys(updates).length === 0) {
+        setSaveError('No changes to save.')
+        return
+      }
+
+      setIsSaving(true)
+      try {
+        await updateProfile(updates)
+        await refreshMe()
+        setActiveForm('none')
+        setSaveSuccess('Profile updated successfully.')
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to update profile'
+        setSaveError(message)
+      } finally {
+        setIsSaving(false)
+      }
+    },
+    [
+      email,
+      initialEmail,
+      initialName,
+      name,
+      refreshMe,
+      updateProfile,
+    ]
+  )
+
+  const handleSavePassword = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault()
+      setSaveError(null)
+      setSaveSuccess(null)
+
+      const trimmedCurrent = currentPassword.trim()
+      const trimmedNext = newPassword.trim()
+      const trimmedConfirm = confirmNewPassword.trim()
+
+      if (!trimmedCurrent || !trimmedNext || !trimmedConfirm) {
+        setSaveError('Please fill out current password, new password, and confirm new password.')
+        return
+      }
+
+      if (trimmedNext !== trimmedConfirm) {
+        setSaveError('New password and confirm password do not match.')
+        return
+      }
+
+      setIsSaving(true)
+      try {
+        await updateProfile({
+          currentPassword: trimmedCurrent,
+          newPassword: trimmedNext,
+        })
+        await refreshMe()
+        setCurrentPassword('')
+        setNewPassword('')
+        setConfirmNewPassword('')
+        setActiveForm('none')
+        setSaveSuccess('Password updated successfully.')
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to update password'
+        setSaveError(message)
+      } finally {
+        setIsSaving(false)
+      }
+    },
+    [confirmNewPassword, currentPassword, newPassword, refreshMe, updateProfile]
+  )
 
   if (isLoading) {
     return (
@@ -57,10 +166,109 @@ export default function AccountPage() {
         <Card>
           <CardContent className="p-6">
             <h2 className="text-xl font-semibold mb-4">Profile Information</h2>
-            <div className="space-y-2">
-              <p><strong>Name:</strong> {user?.name || 'Not set'}</p>
-              <p><strong>Email:</strong> {user?.email}</p>
-              {/* <p><strong>Role:</strong> {user?.role}</p> */}
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <p>
+                  <strong>Name:</strong> {user?.name || 'Not set'}
+                </p>
+                <p>
+                  <strong>Email:</strong> {user?.email}
+                </p>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setSaveError(null)
+                    setSaveSuccess(null)
+                    setActiveForm('profile')
+                  }}
+                  disabled={isSaving}
+                  className="flex-1"
+                >
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setSaveError(null)
+                    setSaveSuccess(null)
+                    setActiveForm('password')
+                  }}
+                  disabled={isSaving}
+                  className="flex-1"
+                >
+                  Change Password
+                </Button>
+              </div>
+
+              {activeForm === 'profile' && (
+                <form onSubmit={handleSaveProfile} className="space-y-4">
+                  <Input
+                    label="Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                  />
+                  <Input
+                    label="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    type="email"
+                    autoComplete="email"
+                  />
+
+                  {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+                  {saveSuccess && <p className="text-sm text-green-700">{saveSuccess}</p>}
+
+                  <Button type="submit" disabled={isSaving} className="w-full">
+                    {isSaving ? 'Saving…' : 'Save Changes'}
+                  </Button>
+                </form>
+              )}
+
+              {activeForm === 'password' && (
+                <form onSubmit={handleSavePassword} className="space-y-4">
+                  <Input
+                    label="Current password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    type="password"
+                    autoComplete="current-password"
+                  />
+                  <Input
+                    label="New password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    type="password"
+                    autoComplete="new-password"
+                  />
+                  <Input
+                    label="Confirm new password"
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    type="password"
+                    autoComplete="new-password"
+                  />
+
+                  {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+                  {saveSuccess && <p className="text-sm text-green-700">{saveSuccess}</p>}
+
+                  <Button type="submit" disabled={isSaving} className="w-full">
+                    {isSaving ? 'Saving…' : 'Save Changes'}
+                  </Button>
+                </form>
+              )}
+
+              {activeForm === 'none' && saveError && (
+                <p className="text-sm text-red-600">{saveError}</p>
+              )}
+              {activeForm === 'none' && saveSuccess && (
+                <p className="text-sm text-green-700">{saveSuccess}</p>
+              )}
             </div>
           </CardContent>
         </Card>

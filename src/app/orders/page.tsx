@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader } from '@/components/ui/Card'
 import type { OrderStatus } from '@/lib/types'
+import { ApiError, cancelOrder } from '@/lib/api/orders'
 
 type OrderItem = {
   id: string
@@ -40,6 +41,7 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [cancelling, setCancelling] = useState<Record<string, boolean>>({})
 
   const sortedOrders = useMemo(() => {
     return [...orders].sort(
@@ -106,6 +108,40 @@ export default function OrdersPage() {
     return null
   }
 
+  async function handleCancel(order: Order) {
+    if (cancelling[order.id]) return
+    if (order.status !== 'PENDING' && order.status !== 'PROCESSING') return
+
+    const prevStatus = order.status
+    setError(null)
+    setCancelling((m) => ({ ...m, [order.id]: true }))
+    setOrders((current) =>
+      current.map((o) => (o.id === order.id ? { ...o, status: 'CANCELLED' } : o))
+    )
+
+    try {
+      await cancelOrder(order.id)
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 401) {
+        router.replace('/login?redirect=/orders')
+        return
+      }
+
+      setOrders((current) =>
+        current.map((o) => (o.id === order.id ? { ...o, status: prevStatus } : o))
+      )
+
+      const message = err instanceof Error ? err.message : 'Failed to cancel order'
+      setError(message)
+    } finally {
+      setCancelling((m) => {
+        const next = { ...m }
+        delete next[order.id]
+        return next
+      })
+    }
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex items-center justify-between mb-8">
@@ -168,6 +204,18 @@ export default function OrdersPage() {
                     {(order.items || []).length > 5 && <li>…and more</li>}
                   </ul>
                 </div>
+
+                {(order.status === 'PENDING' || order.status === 'PROCESSING') && (
+                  <div className="pt-2">
+                    <Button
+                      variant="outline"
+                      disabled={!!cancelling[order.id]}
+                      onClick={() => handleCancel(order)}
+                    >
+                      {cancelling[order.id] ? 'Cancelling...' : 'Cancel Order'}
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}

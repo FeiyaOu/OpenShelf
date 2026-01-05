@@ -15,6 +15,13 @@ interface AuthContextType {
   user: User | null
   login: (email: string, password: string) => Promise<void>
   register: (email: string, password: string, name: string) => Promise<void>
+  refreshMe: () => Promise<void>
+  updateProfile: (updates: {
+    name?: string
+    email?: string
+    currentPassword?: string
+    newPassword?: string
+  }) => Promise<void>
   logout: () => Promise<void>
   isLoading: boolean
   isAuthenticated: boolean
@@ -29,7 +36,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const queryClient = useQueryClient()
 
-  // Load user from localStorage on mount
+  const refreshMe = async () => {
+    try {
+      const response = await fetch('/api/auth/me', {
+        method: 'GET',
+        credentials: 'include',
+      })
+
+      if (response.status === 401) {
+        setUser(null)
+        localStorage.removeItem('user')
+        return
+      }
+
+      const data = await response.json().catch(() => null)
+      if (!response.ok) {
+        throw new Error(data?.error || 'Failed to refresh session')
+      }
+
+      const nextUser = data?.user
+      if (nextUser && typeof nextUser === 'object') {
+        setUser(nextUser)
+        localStorage.setItem('user', JSON.stringify(nextUser))
+      }
+    } catch (error) {
+      console.error('refreshMe error:', error)
+    }
+  }
+
+  // Load a cached user quickly, then sync from server to reduce reliance on localStorage.
   useEffect(() => {
     const savedUser = localStorage.getItem('user')
     if (savedUser) {
@@ -39,8 +74,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error('Error loading user from localStorage:', error)
       }
     }
-    setIsLoading(false)
+
+    ;(async () => {
+      await refreshMe()
+      setIsLoading(false)
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const updateProfile: AuthContextType['updateProfile'] = async (updates) => {
+    const response = await fetch('/api/users/me', {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    })
+
+    const data = await response.json().catch(() => null)
+    if (!response.ok) {
+      throw new Error(data?.error || 'Failed to update profile')
+    }
+
+    const nextUser = data?.user
+    if (nextUser && typeof nextUser === 'object') {
+      setUser(nextUser)
+      localStorage.setItem('user', JSON.stringify(nextUser))
+    }
+  }
 
   const login = async (email: string, password: string) => {
     // TODO: Replace with actual API call
@@ -138,6 +198,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         login,
         register,
+        refreshMe,
+        updateProfile,
         logout,
         isLoading,
         isAuthenticated: !!user,
