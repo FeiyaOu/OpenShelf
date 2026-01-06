@@ -6,6 +6,7 @@ import { GET, POST, DELETE } from '@/app/api/cart/route'
 import { PATCH, DELETE as DELETE_ITEM } from '@/app/api/cart/[itemId]/route'
 import { prisma } from '@/lib/prisma'
 import { verifyAuth } from '@/lib/auth'
+import { UserRole } from '@prisma/client'
 
 // Mock dependencies
 jest.mock('@/lib/prisma', () => ({
@@ -31,6 +32,7 @@ const mockUser = {
   id: 'user-1',
   email: 'test@example.com',
   name: 'Test User',
+  role: UserRole.USER,
 }
 
 describe('Cart API Routes', () => {

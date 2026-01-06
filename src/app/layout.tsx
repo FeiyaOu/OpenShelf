@@ -7,6 +7,7 @@ import { CartProvider } from '@/context/CartContext'
 import { AuthProvider } from '@/context/AuthContext'
 import QueryProvider from '@/providers/queryProvider'
 import { Suspense } from 'react'
+import { ChatWidget } from '@/components/chat/ChatWidget'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -36,6 +37,7 @@ export default function RootLayout({
               </main>
               <Footer />
             </div>
+            <ChatWidget />
           {/* </CartProvider> */}
         </AuthProvider>
        </QueryProvider>
