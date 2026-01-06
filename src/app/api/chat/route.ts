@@ -199,9 +199,10 @@ export async function POST(request: NextRequest) {
       : null
 
     const systemPolicy =
-      'You are a helpful bookstore assistant. Use ONLY the provided context blocks (store listing and/or Wikipedia excerpt) when stating specific facts about a book. ' +
-      'If the context does not contain an answer, say you are not sure and suggest what to ask next. ' +
-      'When Wikipedia context is used, include the Wikipedia Source URL in the answer under a short “Sources” line.'
+      'You are a helpful, friendly bookstore assistant. You can chat naturally and use general knowledge to help the user (recommendations, themes, reading level, similar books, etc). ' +
+      'However, do not invent store-specific facts (price, stock, condition, what we sell) — only state those if they appear in STORE_LISTING_CONTEXT. ' +
+      'For Wikipedia-derived facts, only use what appears in WIKIPEDIA_CONTEXT and include the Wikipedia Source URL in a short “Sources” line when you rely on it. ' +
+      'If you are unsure or the provided context is missing a specific claim, say so and offer a next-step question.'
 
     const contextBlock = buildContextBlock({ book, wikipedia })
 
@@ -255,7 +256,7 @@ export async function POST(request: NextRequest) {
         model: OPENAI_MODEL,
         messages: messagesForModel,
         max_tokens: safeMaxOutputTokens,
-        temperature: 0.4,
+        temperature: 0.7,
       })
     } catch (err) {
       const publicErr = formatPublicError(err)
