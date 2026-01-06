@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { Bot, X } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -9,6 +10,17 @@ import { Input } from '@/components/ui/Input'
 type ChatMessage = {
   role: 'user' | 'assistant'
   content: string
+}
+
+function TypingIndicator() {
+  return (
+    <div className="flex items-center gap-1">
+      <span className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0ms' }} />
+      <span className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '120ms' }} />
+      <span className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '240ms' }} />
+      <span className="sr-only">Assistant is typing</span>
+    </div>
+  )
 }
 
 const QUICK_START = [
@@ -49,6 +61,8 @@ export function ChatWidget() {
       const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed }]
       setMessages(nextMessages)
       setDraft('')
+
+      queueMicrotask(scrollToBottom)
 
       try {
         const history = nextMessages.slice(-8).map((m) => ({ role: m.role, content: m.content }))
@@ -102,21 +116,28 @@ export function ChatWidget() {
       )}
 
       {isOpen && (
-        <Card className="w-[320px] shadow-lg">
+        <Card className="w-[420px] max-w-[92vw] shadow-lg border-2 border-gray-400">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <p className="font-semibold text-gray-900">Book Assistant</p>
                 <p className="text-xs text-gray-600">Ask about books in our store</p>
               </div>
-              <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>
-                Close
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="px-2 py-2"
+                aria-label="Close chat"
+                onClick={() => setIsOpen(false)}
+              >
+                <X className="h-4 w-4" />
               </Button>
             </div>
 
             <div
               ref={scrollRef}
-              className="h-64 overflow-y-auto border border-gray-200 rounded-lg p-2 bg-white"
+              className="h-80 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-white"
             >
               {messages.length === 0 ? (
                 <div className="space-y-2">
@@ -141,19 +162,43 @@ export function ChatWidget() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2">
-                  {messages.map((m, idx) => (
-                    <div
-                      key={idx}
-                      className={
-                        m.role === 'user'
-                          ? 'text-sm text-gray-900 bg-gray-100 rounded-lg p-2'
-                          : 'text-sm text-gray-900 bg-white rounded-lg p-2 border border-gray-100'
-                      }
-                    >
-                      {m.content}
+                <div className="space-y-3">
+                  {messages.map((m, idx) => {
+                    const isUser = m.role === 'user'
+                    return (
+                      <div
+                        key={idx}
+                        className={isUser ? 'flex justify-end' : 'flex justify-start'}
+                      >
+                        {!isUser && (
+                          <div className="mr-2 mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-gray-200 text-gray-700">
+                            <Bot className="h-4 w-4" />
+                          </div>
+                        )}
+
+                        <div
+                          className={
+                            isUser
+                              ? 'max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words bg-blue-600 text-white'
+                              : 'max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words bg-gray-100 text-gray-900'
+                          }
+                        >
+                          {m.content}
+                        </div>
+                      </div>
+                    )
+                  })}
+
+                  {isSending && (
+                    <div className="flex justify-start">
+                      <div className="mr-2 mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-gray-200 text-gray-700">
+                        <Bot className="h-4 w-4" />
+                      </div>
+                      <div className="max-w-[85%] rounded-2xl px-3 py-2 text-sm bg-gray-100 text-gray-900">
+                        <TypingIndicator />
+                      </div>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
             </div>
