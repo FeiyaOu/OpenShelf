@@ -65,7 +65,7 @@ export function ChatWidget() {
       queueMicrotask(scrollToBottom)
 
       try {
-        const history = nextMessages.slice(-8).map((m) => ({ role: m.role, content: m.content }))
+        const history = nextMessages.slice(-4).map((m) => ({ role: m.role, content: m.content }))
 
         const response = await fetch('/api/chat', {
           method: 'POST',

@@ -98,6 +98,99 @@ describe('POST /api/chat', () => {
     expect(JSON.stringify(sentMessages)).toContain('Title: Test Book')
   })
 
+  test('caches the "this book about" template by bookId and skips OpenAI on repeat', async () => {
+    ;(verifyAuth as jest.Mock).mockResolvedValue({ id: 'u1' })
+    ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({
+      title: 'Test Book',
+      author: 'Test Author',
+      description: 'A short description',
+      category: 'Fiction',
+      condition: 'GOOD',
+      price: 10,
+      stock: 2,
+    })
+
+    // 1) Cache lookup miss
+    ;(((prisma as any).chatAnswerCache.findFirst) as jest.Mock)
+      .mockResolvedValueOnce(null)
+      // 2) Existing entry lookup miss before create
+      .mockResolvedValueOnce(null)
+
+    const makeReq = () =>
+      new NextRequest('http://localhost:3000/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          message: 'What is this book about?',
+          history: [],
+          bookId: 'b1',
+        }),
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '5.6.7.8',
+          'user-agent': 'jest',
+        },
+      })
+
+    const r1 = await POST(makeReq())
+    const d1 = await r1.json()
+
+    expect(r1.status).toBe(200)
+    expect(d1.cacheHit).toBe(false)
+    expect(openAIChatCreateMock).toHaveBeenCalledTimes(1)
+    expect((prisma as any).chatAnswerCache.create).toHaveBeenCalledTimes(1)
+
+    // Second request should return cached answer and NOT call OpenAI.
+    ;(((prisma as any).chatAnswerCache.findFirst) as jest.Mock).mockResolvedValueOnce({
+      answer: 'CACHED_ANSWER',
+    })
+
+    const r2 = await POST(makeReq())
+    const d2 = await r2.json()
+
+    expect(r2.status).toBe(200)
+    expect(d2.cacheHit).toBe(true)
+    expect(String(d2.reply)).toBe('CACHED_ANSWER')
+    expect(openAIChatCreateMock).toHaveBeenCalledTimes(1)
+  })
+
+  test('injects store policy context for policy-related questions', async () => {
+    ;(verifyAuth as jest.Mock).mockResolvedValue({ id: 'u1' })
+
+    ;(((prisma as any).storePolicy.findUnique) as jest.Mock).mockResolvedValue({
+      title: 'Delivery Information',
+      content: 'DELIVERY_POLICY_TEXT',
+    })
+
+    const request = new NextRequest('http://localhost:3000/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({
+        message: 'What are your delivery options and delivery fee?',
+        history: [],
+      }),
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '5.6.7.8',
+        'user-agent': 'jest',
+      },
+    })
+
+    const response = await POST(request)
+    expect(response.status).toBe(200)
+
+    expect((prisma as any).storePolicy.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { key: 'DELIVERY_INFORMATION' } })
+    )
+
+    const callArg = openAIChatCreateMock.mock.calls[0]?.[0]
+    const sentMessages = callArg?.messages ?? []
+
+    const sent = JSON.stringify(sentMessages)
+    expect(sent).toContain('STORE_POLICY_CONTEXT')
+    expect(sent).toContain('Key: DELIVERY_INFORMATION')
+    expect(sent).toContain('Title: Delivery Information')
+    expect(sent).toContain('DELIVERY_POLICY_TEXT')
+  })
+
   test('fetches Wikipedia when user asks about "this book"', async () => {
     ;(verifyAuth as jest.Mock).mockResolvedValue({ id: 'u1' })
     ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({
