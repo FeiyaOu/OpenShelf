@@ -84,6 +84,22 @@ jest.mock('@/lib/prisma', () => ({
     orderItem: {
       create: jest.fn(),
     },
+    chatMemory: {
+      findUnique: jest.fn(),
+      upsert: jest.fn(),
+      update: jest.fn(),
+    },
+    chatAnswerCache: {
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+    },
+    storePolicy: {
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      upsert: jest.fn(),
+      update: jest.fn(),
+    },
   },
 }))
 

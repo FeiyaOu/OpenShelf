@@ -160,6 +160,124 @@ async function main() {
   ])
 
   console.log(`Created ${books.length} books`)
+
+  const storePolicyDelegate = (prisma as unknown as { storePolicy?: any }).storePolicy
+  const defaultReturnPolicy = `Return Policy
+
+We want you to be happy with your purchase. Since we sell second-hand books, please review the policy below carefully.
+
+Returns Accepted If:
+
+You received the wrong book
+
+The book is significantly different from its description
+
+The book arrives with unexpected major damage
+
+Returns Not Accepted If:
+
+You change your mind after delivery
+
+The book shows normal signs of use consistent with second-hand items
+
+The issue was clearly stated in the product description
+
+How to Request a Return:
+
+Contact us within 48 hours of delivery
+
+Provide your order number and photos of the issue
+
+Our team will review your request and guide you through the next steps
+
+Approved returns may be eligible for:
+
+a replacement (if available), or
+
+a refund of the book price (delivery fee is non-refundable)
+
+📌 Important Notes
+
+All books are pre-owned, and minor wear is expected
+
+Product descriptions aim to be accurate and transparent
+
+Policies may be updated as our store grows`
+
+  const defaultPaymentMethod = `Payment Method
+
+We use a Pay on Delivery payment model to keep shopping simple and secure.
+
+Accepted Payment Method:
+
+Cash on Delivery (COD)
+
+When to Pay:
+Payment is made directly to the delivery person when your order arrives.
+
+Why Pay on Delivery?
+This allows you to:
+
+inspect your order upon arrival
+
+shop without sharing online payment details
+
+pay only after receiving your books
+
+Please ensure someone is available to receive and pay for the order at the delivery address.`
+
+  const defaultDeliveryInformation = `Delivery Information
+
+We currently offer home delivery for all orders placed on our website.
+
+Delivery Fee:
+A flat delivery fee of $5.99 CAD applies to all orders.
+
+Payment on Delivery:
+Customers pay only when they receive their books. No online payment is required at checkout.
+
+Delivery Time:
+Orders are typically delivered within 3–7 business days, depending on your location.
+
+Delivery Area:
+We currently deliver within Ontario, Canada.
+
+If you have questions about delivery timing or coverage, please contact our support team before placing an order.`
+
+  // Allow overrides via env vars (useful for staging/production), but seed defaults locally.
+  const returnPolicy = process.env.SEED_RETURN_POLICY ?? defaultReturnPolicy
+  const paymentMethod = process.env.SEED_PAYMENT_METHOD ?? defaultPaymentMethod
+  const deliveryInformation =
+    process.env.SEED_DELIVERY_INFORMATION ?? defaultDeliveryInformation
+
+  if (storePolicyDelegate) {
+    await Promise.all([
+      storePolicyDelegate.upsert({
+        where: { key: 'RETURN_POLICY' },
+        update: { title: 'Return Policy', content: returnPolicy },
+        create: { key: 'RETURN_POLICY', title: 'Return Policy', content: returnPolicy },
+      }),
+      storePolicyDelegate.upsert({
+        where: { key: 'PAYMENT_METHOD' },
+        update: { title: 'Payment Method', content: paymentMethod },
+        create: { key: 'PAYMENT_METHOD', title: 'Payment Method', content: paymentMethod },
+      }),
+      storePolicyDelegate.upsert({
+        where: { key: 'DELIVERY_INFORMATION' },
+        update: { title: 'Delivery Information', content: deliveryInformation },
+        create: {
+          key: 'DELIVERY_INFORMATION',
+          title: 'Delivery Information',
+          content: deliveryInformation,
+        },
+      }),
+    ])
+
+    console.log('Seeded store policies')
+  } else {
+    console.log('Store policies not seeded (StorePolicy model not available in Prisma Client yet)')
+  }
+
   console.log('Seeding completed!')
 }
 

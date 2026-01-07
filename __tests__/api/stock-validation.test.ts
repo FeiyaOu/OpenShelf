@@ -7,6 +7,7 @@ import { PATCH } from '@/app/api/cart/[itemId]/route'
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { verifyAuth } from '@/lib/auth'
+import { UserRole } from '@prisma/client'
 
 // Mock dependencies
 jest.mock('@/lib/prisma', () => ({
@@ -26,11 +27,20 @@ jest.mock('@/lib/prisma', () => ({
 
 jest.mock('@/lib/auth')
 
-const mockPrisma = prisma as jest.Mocked<typeof prisma>
+const mockPrisma = prisma as unknown as {
+  book: { findUnique: jest.Mock }
+  cartItem: {
+    findFirst: jest.Mock
+    create: jest.Mock
+    update: jest.Mock
+    findMany: jest.Mock
+    deleteMany: jest.Mock
+  }
+}
 const mockVerifyAuth = verifyAuth as jest.MockedFunction<typeof verifyAuth>
 
 describe('/api/cart - Stock Validation', () => {
-  const mockUser = { id: 'user-1', email: 'test@example.com' }
+  const mockUser = { id: 'user-1', email: 'test@example.com', name: 'Test User', role: UserRole.USER }
   const mockBook = {
     id: 'book-1',
     title: 'Test Book',
