@@ -96,6 +96,7 @@ jest.mock('@/lib/prisma', () => ({
     },
     storePolicy: {
       findUnique: jest.fn(),
+      findMany: jest.fn(),
       upsert: jest.fn(),
       update: jest.fn(),
     },

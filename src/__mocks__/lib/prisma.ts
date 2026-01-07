@@ -35,6 +35,12 @@ export const prisma = {
     update: jest.fn(),
     delete: jest.fn(),
   },
+  storePolicy: {
+    findUnique: jest.fn(),
+    findMany: jest.fn(),
+    upsert: jest.fn(),
+    update: jest.fn(),
+  },
   $disconnect: jest.fn(),
 };
 

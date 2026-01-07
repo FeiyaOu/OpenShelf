@@ -11,6 +11,7 @@ export function AdminNavbar() {
     { href: '/admin', label: 'Dashboard' },
     { href: '/admin/books', label: 'Books' },
     { href: '/admin/orders', label: 'Orders' },
+    { href: '/admin/policies', label: 'Policies' },
   ]
 
   return (
