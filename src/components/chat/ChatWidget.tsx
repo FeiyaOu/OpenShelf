@@ -110,8 +110,9 @@ export function ChatWidget() {
   return (
     <div className="fixed bottom-4 right-4 z-50">
       {!isOpen && (
-        <Button type="button" onClick={() => setIsOpen(true)}>
-          Chat
+        <Button type="button" onClick={() => setIsOpen(true)} className="flex items-center gap-2">
+          <Bot className="h-4 w-4" />
+          <span>Let&apos;s Chat</span>
         </Button>
       )}
 
@@ -179,7 +180,7 @@ export function ChatWidget() {
                         <div
                           className={
                             isUser
-                              ? 'max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words bg-blue-600 text-white'
+                              ? 'max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words bg-primary text-white'
                               : 'max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words bg-gray-100 text-gray-900'
                           }
                         >

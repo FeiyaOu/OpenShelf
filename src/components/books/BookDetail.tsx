@@ -80,7 +80,7 @@ export function BookDetail({ book }: BookDetailProps) {
           <p className="text-2xl text-gray-600 mb-4">by {book.author}</p>
           
           <div className="mb-6">
-            <span className="text-3xl font-bold text-blue-600">
+            <span className="text-3xl font-bold text-primary">
               {formatPrice(book.price)}
             </span>
             <span className="ml-4 text-sm bg-gray-100 px-3 py-1 rounded">
@@ -167,7 +167,7 @@ export function BookDetail({ book }: BookDetailProps) {
             className={`w-full md:w-auto mb-6 ${
               isOutOfStock 
                 ? 'bg-gray-400 cursor-not-allowed' 
-                : 'bg-blue-600 hover:bg-blue-700'
+                : 'bg-primary hover:bg-primary/90'
             }`}
           >
             {isAddingItem ? (

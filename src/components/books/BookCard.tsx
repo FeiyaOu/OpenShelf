@@ -30,7 +30,7 @@ export function BookCard({ book }: BookCardProps) {
           <h3 className="font-semibold text-lg mb-2 line-clamp-2">{book.title}</h3>
           <p className="text-gray-600 text-sm mb-2">by {book.author}</p>
           <div className="flex items-center justify-between">
-            <span className="text-xl font-bold text-blue-600">
+            <span className="text-xl font-bold text-primary">
               {formatPrice(book.price)}
             </span>
             <span className="text-xs bg-gray-100 px-2 py-1 rounded">

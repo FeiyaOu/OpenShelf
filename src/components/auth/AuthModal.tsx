@@ -80,7 +80,7 @@ export function AuthModal({ isOpen, onClose, action, bookTitle }: AuthModalProps
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-3">
               <Link href="/login" className="flex-1" onClick={onClose}>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                <Button className="w-full bg-primary hover:bg-primary/90 text-white">
                   Log In
                 </Button>
               </Link>

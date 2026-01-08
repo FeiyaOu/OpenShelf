@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { useCartQuery } from '@/hooks/useCart'
@@ -9,9 +10,25 @@ import { AuthModal } from '@/components/auth/AuthModal'
 import { ShoppingCart, User, LogOut } from 'lucide-react'
 
 export function Navbar() {
+  const pathname = usePathname()
   const { user, isAuthenticated, isAdmin, logout } = useAuth()
   const { getTotalItems } = useCartQuery()
   const { isOpen, action, bookTitle, openModal, closeModal } = useAuthModal()
+
+  const navLinkBaseClassName = 'font-medium transition-colors'
+  const navLinkInactiveClassName = 'text-gray-700 hover:text-primary'
+  const navLinkActiveClassName = 'text-primary'
+
+  const getNavLinkClassName = (href: string) => {
+    const isActive =
+      href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+
+    if (isActive) {
+      return `${navLinkBaseClassName} ${navLinkActiveClassName}`
+    }
+
+    return `${navLinkBaseClassName} ${navLinkInactiveClassName}`
+  }
 
   const handleCartClick = (e: React.MouseEvent) => {
     if (!isAuthenticated) {
@@ -38,14 +55,14 @@ export function Navbar() {
 
             {/* Navigation Links */}
             <div className="hidden md:flex items-center space-x-8">
-              <Link href="/" className="text-gray-700 hover:text-gray-900">
+              <Link href="/" className={getNavLinkClassName('/')}> 
                 Home
               </Link>
-              <Link href="/books" className="text-gray-700 hover:text-gray-900">
+              <Link href="/books" className={getNavLinkClassName('/books')}>
                 Books
               </Link>
               {isAuthenticated && (
-                <Link href="/orders" className="text-gray-700 hover:text-gray-900">
+                <Link href="/orders" className={getNavLinkClassName('/orders')}>
                   Orders
                 </Link>
               )}
@@ -58,7 +75,7 @@ export function Navbar() {
                 <Link href="/cart" className="relative p-2 text-gray-700 hover:text-gray-900">
                   <ShoppingCart size={24} />
                   {totalItems > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                       {totalItems}
                     </span>
                   )}

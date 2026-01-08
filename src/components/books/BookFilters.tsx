@@ -77,7 +77,7 @@ export function BookFilters({ onFilterChange }: BookFiltersProps) {
             <select
               value={filters.category}
               onChange={(e) => handleCategoryChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -120,14 +120,14 @@ export function BookFilters({ onFilterChange }: BookFiltersProps) {
                 placeholder="Min"
                 value={filters.minPrice}
                 onChange={(e) => handlePriceChange('minPrice', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
               <input
                 type="number"
                 placeholder="Max"
                 value={filters.maxPrice}
                 onChange={(e) => handlePriceChange('maxPrice', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
             </div>
           </div>

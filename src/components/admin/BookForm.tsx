@@ -121,7 +121,7 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
             <textarea
               value={formData.description}
               onChange={(e) => handleChange('description', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
               rows={4}
             />
           </div>
@@ -149,7 +149,7 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
             <select
               value={formData.condition}
               onChange={(e) => handleChange('condition', e.target.value as BookCondition)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
               {conditions.map((condition) => (
                 <option key={condition} value={condition}>
@@ -170,7 +170,7 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
                 setSelectedCategories(next)
                 handleChange('category', next.join(', '))
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
               required
             >
               {categories.map((cat) => (

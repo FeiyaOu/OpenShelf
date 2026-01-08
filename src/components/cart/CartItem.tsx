@@ -86,10 +86,10 @@ export function CartItem({ book, quantity, bookId }: CartItemProps) {
           
           <div className="flex-grow">
             <Link href={`/books/${book.id}`}>
-              <h3 className="font-semibold text-lg hover:text-blue-600">{book.title}</h3>
+              <h3 className="font-semibold text-lg hover:text-primary">{book.title}</h3>
             </Link>
             <p className="text-gray-600 text-sm">by {book.author}</p>
-            <p className="text-lg font-bold text-blue-600 mt-2">
+            <p className="text-lg font-bold text-primary mt-2">
               {formatPrice(book.price)}
             </p>
             <p className="text-sm text-gray-500 mt-1">

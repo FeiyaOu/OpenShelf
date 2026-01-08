@@ -49,7 +49,7 @@ export function LoginForm() {
         <h1 className="text-2xl font-bold mb-6 text-center">Login</h1>
         
         {redirectTo !== '/' && (
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 text-blue-700 rounded text-sm">
+          <div className="mb-4 p-3 bg-primary/10 border border-primary/20 text-primary rounded text-sm">
             Please log in to access {redirectTo}
           </div>
         )}
@@ -82,7 +82,7 @@ export function LoginForm() {
 
         <p className="mt-4 text-center text-sm text-gray-600">
           Don&apos;t have an account?{' '}
-          <Link href="/register" className="text-blue-600 hover:underline">
+          <Link href="/register" className="text-primary hover:underline">
             Register here
           </Link>
         </p>

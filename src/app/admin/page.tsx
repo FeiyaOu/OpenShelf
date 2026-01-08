@@ -25,7 +25,7 @@ export default function AdminDashboard() {
         <Card>
           <CardContent className="p-6">
             <h3 className="text-lg font-semibold text-gray-600 mb-2">Total Books</h3>
-            <p className="text-3xl font-bold text-blue-600">{stats.totalBooks}</p>
+            <p className="text-3xl font-bold text-primary">{stats.totalBooks}</p>
           </CardContent>
         </Card>
         <Card>
