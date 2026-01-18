@@ -1,210 +1,214 @@
-# Online Second-Hand Bookstore
 
-A full-stack e-commerce application for an online second-hand bookstore built with Next.js, TypeScript, Tailwind CSS, Prisma, and PostgreSQL.
+# OpenShelf — Online Second‑Hand Bookstore
 
-## 🚀 Getting Started
+A full‑stack e‑commerce app for buying second‑hand books.
+
+Built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma, PostgreSQL, JWT cookie auth, React Query, and an optional OpenAI‑powered “Book Assistant” chat.
+
+## What’s Included
+
+**Customer features**
+- Browse books with search + filters
+- Book detail page with stock‑aware quantity controls
+- Authenticated cart (server‑backed) with stock validation
+- Checkout creates an order, decrements stock, clears cart
+- Account page to update profile/password and see recent orders
+- Orders page with cancel (with restocking) when eligible
+
+**Admin features**
+- Admin dashboard stats
+- CRUD books (admin only)
+- Manage order statuses (admin only)
+- Edit store policies (admin only) which show up in the public FAQ
+
+**Extras**
+- Floating chat widget (optional OpenAI integration) with basic rate limiting + caching
+
+## Tech Stack
+
+- Next.js App Router (Node runtime for route handlers that need it)
+- React + TypeScript
+- Tailwind CSS
+- Prisma ORM + PostgreSQL
+- Auth: JWT stored in an httpOnly cookie named `token`
+- Client state: TanStack React Query
+- Optional: OpenAI API for chat (`OPENAI_API_KEY`)
+
+## Routes (UI)
+
+Public
+- `/` Home
+- `/books` Browse books
+- `/books/[id]` Book detail
+- `/about` About
+- `/faq` FAQ (uses store policies)
+
+Auth
+- `/login`
+- `/register`
+
+Authenticated
+- `/cart`
+- `/checkout`
+- `/account`
+- `/orders`
+
+Admin
+- `/admin`
+- `/admin/books`
+- `/admin/books/[id]`
+- `/admin/orders`
+- `/admin/policies`
+
+## API Endpoints (Current)
+
+Auth
+- `POST /api/auth/login` (sets `token` cookie)
+- `POST /api/auth/register` (sets `token` cookie)
+- `POST /api/auth/logout` (clears `token` cookie)
+- `GET /api/auth/me`
+
+User
+- `PATCH /api/users/me` (update profile / change password; refreshes `token`)
+
+Books
+- `GET /api/books`
+- `POST /api/books` (admin only)
+- `GET /api/books/[id]`
+- `PUT /api/books/[id]` (admin only)
+- `DELETE /api/books/[id]` (admin only)
+
+Cart (auth required)
+- `GET /api/cart`
+- `POST /api/cart`
+- `DELETE /api/cart` (clear)
+- `PATCH /api/cart/[itemId]` (updates quantity; `itemId` is the **bookId**)
+- `DELETE /api/cart/[itemId]` (removes item; `itemId` is the **bookId**)
+
+Checkout / Orders
+- `POST /api/checkout` (creates order from cart)
+- `GET /api/orders` (user gets own orders; admin gets all)
+- `GET /api/orders/[id]`
+- `PATCH /api/orders/[id]`
+   - User: can only cancel their own order (PENDING/PROCESSING)
+   - Admin: can set any valid status
+
+Admin
+- `GET /api/admin/stats`
+- `GET /api/admin/store-policies` (admin only)
+- `PATCH /api/admin/store-policies` (admin only)
+
+Chat
+- `POST /api/chat` (optional OpenAI integration)
+
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 18+ and npm
-- PostgreSQL database
-- Git
+- PostgreSQL (local or hosted)
 
-### Installation
+### 1) Install dependencies
 
-1. Clone the repository (or navigate to the project directory)
-
-2. Install dependencies:
 ```bash
 npm install
 ```
 
-3. Set up environment variables:
+### 2) Environment variables
+
+This repo currently contains a local `.env` file. For your own setup, create/edit `.env` with at least:
+
 ```bash
-cp .env.example .env
+# Database
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/bookstore?schema=public"
+
+# Auth
+JWT_SECRET="replace-with-a-long-random-secret"
+
+# Admin (used by scripts/seed-admin.ts)
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="replace-with-a-strong-password"
+
+# Optional: Chat (OpenAI)
+OPENAI_API_KEY=""
+OPENAI_MODEL="gpt-4o-mini"
+
+# Optional: policy seed overrides
+SEED_RETURN_POLICY=""
+SEED_PAYMENT_METHOD=""
+SEED_DELIVERY_INFORMATION=""
 ```
 
-Edit `.env` and add your PostgreSQL connection string:
-```
-DATABASE_URL="postgresql://user:password@localhost:5432/bookstore?schema=public"
+### 3) Set up PostgreSQL
+
+On macOS with Homebrew, you can use the helper script:
+
+```bash
+./setup-postgres.sh
 ```
 
-4. Set up the database:
+Then ensure `DATABASE_URL` is correct.
+
+### 4) Generate Prisma client, migrate, and seed
+
 ```bash
-# Generate Prisma client
 npm run db:generate
-
-# Run migrations
 npm run db:migrate
-
-# Seed the database with mock data
 npm run db:seed
 ```
 
-5. Start the development server:
+Create/verify an admin user:
+
+```bash
+npm run seed:admin
+npm run verify:admin
+```
+
+### 5) Run the app
+
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open http://localhost:3000
 
-## 📁 Project Structure
+## Scripts
 
-```
-src/
-├── app/              # Next.js App Router pages
-│   ├── api/         # API routes (TO BE IMPLEMENTED)
-│   ├── admin/       # Admin panel pages
-│   ├── books/       # Book listing and detail pages
-│   ├── cart/        # Shopping cart page
-│   ├── checkout/    # Checkout page
-│   └── ...
-├── components/      # React components
-│   ├── ui/         # Reusable UI components
-│   ├── books/      # Book-related components
-│   ├── cart/       # Cart components
-│   ├── admin/      # Admin components
-│   └── ...
-├── context/        # React Context providers
-├── lib/            # Utility functions and Prisma client
-└── styles/         # Global styles
-```
+- `npm run dev` Start dev server
+- `npm run build` Deploy migrations + generate Prisma client + build
+- `npm start` Start production server
+- `npm run lint` Lint
 
-## 🎯 Features
+Database
+- `npm run db:generate` Generate Prisma client
+- `npm run db:migrate` Run Prisma migrations (dev)
+- `npm run db:seed` Seed books + store policies
+- `npm run db:studio` Open Prisma Studio
+- `npm run db:reset` Force reset DB (dangerous) + seed admin
 
-### Implemented (Frontend)
-- ✅ Book listing page with search and filters
-- ✅ Book detail page
-- ✅ Shopping cart (client-side)
-- ✅ Checkout page
-- ✅ User authentication pages (login/register)
-- ✅ User account page
-- ✅ Admin panel UI
-- ✅ Responsive design
+Testing
+- `npm test`
+- `npm run test:watch`
+- `npm run test:ci`
+- `npm run test:coverage`
 
-### To Be Implemented (Backend)
-- ⏳ Authentication API (login, register, logout)
-- ⏳ Book CRUD APIs
-- ⏳ Cart APIs
-- ⏳ Order/Checkout API
-- ⏳ Admin authentication middleware
-- ⏳ Payment integration
+## Auth Notes
 
-## 📝 API Routes to Implement
+- Auth is enforced in `middleware.ts` by checking the `token` cookie.
+- Server route handlers use `verifyAuth(request)` which accepts either:
+   - `Authorization: Bearer <token>` header, or
+   - `token` cookie
 
-All API routes are located in `src/app/api/` and contain detailed TODO comments explaining what needs to be implemented.
+## Documentation
 
-### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/logout` - User logout
+UX/UI docs are in `docs/`:
+- `docs/UX_WIREFRAMES_2026-01-13.md`
+- `docs/UX_PROTOTYPE_SPEC_2026-01-13.md`
+- `docs/UX_SCENARIOS_2026-01-13.md`
+- `docs/UX_STORYBOARD_2026-01-13.md`
+- `docs/UI_DESIGN_BOOKLET_2026-01-13.md`
 
-### Books
-- `GET /api/books` - List books with filters
-- `GET /api/books/[id]` - Get single book
-- `POST /api/books` - Create book (Admin only)
-- `PUT /api/books/[id]` - Update book (Admin only)
-- `DELETE /api/books/[id]` - Delete book (Admin only)
+## License
 
-### Cart
-- `GET /api/cart` - Get user's cart
-- `POST /api/cart` - Add item to cart
-- `PUT /api/cart/[itemId]` - Update cart item quantity
-- `DELETE /api/cart/[itemId]` - Remove item from cart
-
-### Orders
-- `POST /api/checkout` - Create order from cart
-- `GET /api/orders` - Get user's orders (or all orders for admin)
-
-## 🛠 Development
-
-### Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm start` - Start production server
-- `npm run lint` - Run ESLint
-- `npm run db:generate` - Generate Prisma client
-- `npm run db:migrate` - Run database migrations
-- `npm run db:seed` - Seed database with mock data
-- `npm run db:studio` - Open Prisma Studio
-
-### Database Management
-
-The project uses Prisma as the ORM. To make changes to the database schema:
-
-1. Edit `prisma/schema.prisma`
-2. Create a migration: `npm run db:migrate`
-3. The Prisma client will be automatically regenerated
-
-## 📚 Learning Resources
-
-When implementing the backend APIs, refer to:
-
-1. **Next.js API Routes**: https://nextjs.org/docs/app/building-your-application/routing/route-handlers
-2. **Prisma Client**: https://www.prisma.io/docs/concepts/components/prisma-client
-3. **JWT Authentication**: https://jwt.io/introduction
-4. **bcrypt**: https://www.npmjs.com/package/bcryptjs
-5. **HTTP Methods**: https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods
-6. **REST API Best Practices**: https://restfulapi.net/
-
-## 🔐 Authentication Implementation Guide
-
-1. **Choose an authentication method:**
-   - JWT tokens (recommended for learning)
-   - NextAuth.js (easier but less control)
-   - Session-based with cookies
-
-2. **Install required packages:**
-   ```bash
-   npm install bcryptjs jsonwebtoken
-   npm install --save-dev @types/bcryptjs @types/jsonwebtoken
-   ```
-
-3. **Implement authentication utilities** in `src/lib/auth.ts`
-
-4. **Implement API routes** following the TODO comments in each route file
-
-5. **Add authentication middleware** to protect routes
-
-## 🧪 Testing Your APIs
-
-Use tools like:
-- **Postman** - https://www.postman.com/
-- **Thunder Client** (VS Code extension)
-- **curl** - Command line tool
-
-Example:
-```bash
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"password123"}'
-```
-
-## 📦 Mock Data
-
-The database is seeded with 10 books including:
-- The Great Gatsby
-- To Kill a Mockingbird
-- 1984
-- Pride and Prejudice
-- And more...
-
-See `prisma/seed.ts` for the complete list.
-
-## 🎨 Styling
-
-The project uses Tailwind CSS for styling. All components are styled with utility classes.
-
-## 📄 License
-
-This project is for educational purposes.
-
-## 🤝 Contributing
-
-This is a practice project. Feel free to use it as a learning resource!
-
----
-
-**Happy Coding!** 🚀
+Educational / portfolio project.
 

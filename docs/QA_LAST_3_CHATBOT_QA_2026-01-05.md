@@ -48,18 +48,6 @@ These limits are stored **in-memory** (Maps). On serverless deployments, a cold 
 
 If you want, I can adjust the numbers (budgets/rate) or switch anonymous tracking to use a session cookie (more stable than IP+UA).
 
----
 
-## Q2) User question
-can you generate a downloadable md file for the questions related to this chatbot, start from our brainstorm questions until the last one. include all your entire exact answer to each of the questions. 
 
-## A2) Assistant answer (exact)
-[docs/QA_CHATBOT_THREAD_2026-01-04.md](docs/QA_CHATBOT_THREAD_2026-01-04.md)
 
----
-
-## Q3) User question
-can you generate a downloadable md file to include the last 3 questions and your entire exact answer to them? 
-
-## A3) Assistant answer (exact)
-[docs/QA_LAST_3_CHATBOT_QA_2026-01-05.md](docs/QA_LAST_3_CHATBOT_QA_2026-01-05.md)
