@@ -3,7 +3,7 @@
 
 A full‑stack e‑commerce app for buying second‑hand books.
 
-Built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma, PostgreSQL, JWT cookie auth, React Query, and an optional OpenAI‑powered “Book Assistant” chat.
+Built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma, PostgreSQL, JWT cookie auth, React Query, and an optional Qwen‑powered “Book Assistant” chat.
 
 ## What’s Included
 
@@ -22,7 +22,7 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma, PostgreSQL, J
 - Edit store policies (admin only) which show up in the public FAQ
 
 **Extras**
-- Floating chat widget (optional OpenAI integration) with basic rate limiting + caching
+- Floating chat widget (optional Qwen integration via OpenAI‑compatible API) with basic rate limiting + caching
 
 ## Tech Stack
 
@@ -32,7 +32,7 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma, PostgreSQL, J
 - Prisma ORM + PostgreSQL
 - Auth: JWT stored in an httpOnly cookie named `token`
 - Client state: TanStack React Query
-- Optional: OpenAI API for chat (`OPENAI_API_KEY`)
+- Optional: Qwen (Alibaba Cloud DashScope, OpenAI‑compatible API) for chat (`OPENAI_API_KEY`)
 
 ## Routes (UI)
 
@@ -99,7 +99,7 @@ Admin
 - `PATCH /api/admin/store-policies` (admin only)
 
 Chat
-- `POST /api/chat` (optional OpenAI integration)
+- `POST /api/chat` (optional Qwen integration)
 
 ## Getting Started
 
@@ -129,9 +129,10 @@ JWT_SECRET="replace-with-a-long-random-secret"
 ADMIN_EMAIL="admin@example.com"
 ADMIN_PASSWORD="replace-with-a-strong-password"
 
-# Optional: Chat (OpenAI)
-OPENAI_API_KEY=""
-OPENAI_MODEL="gpt-4o-mini"
+# Optional: Chat (Qwen via Alibaba Cloud DashScope, OpenAI-compatible API)
+OPENAI_API_KEY=""                # DashScope API key (sk-...)
+OPENAI_MODEL="qwen-plus"         # e.g. qwen-turbo / qwen-plus / qwen-max
+# OPENAI_BASE_URL defaults to https://dashscope.aliyuncs.com/compatible-mode/v1
 
 # Optional: policy seed overrides
 SEED_RETURN_POLICY=""
